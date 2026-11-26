@@ -1,0 +1,474 @@
+{
+  "meta": {
+    "schemaVersion": 1,
+    "contentVersion": "2026.11.1",
+    "startDate": "2026-11-30",
+    "totalWeeks": 24,
+    "baseUrl": "./",
+    "level": "A2 → B1"
+  },
+  "widgetRules": {
+    "slots": [
+      { "from": "07:00", "to": "08:30", "track": "kid" },
+      { "from": "08:30", "to": "17:30", "track": "work" },
+      { "from": "18:00", "to": "19:30", "track": "kid" },
+      { "from": "20:00", "to": "21:30", "track": "kid" }
+    ],
+    "deepLinkPattern": "#/learn?week={week}&day={day}&item={id}"
+  },
+  "kidKit": {
+    "frames": [
+      { "id": "f01", "en": "Time to ___.", "vi": "Đến giờ ___." },
+      { "id": "f02", "en": "Let's ___.", "vi": "Mình cùng ___ nào." },
+      { "id": "f03", "en": "Can you ___?", "vi": "Con ___ được không?" },
+      { "id": "f04", "en": "Do you want ___ or ___?", "vi": "Con muốn ___ hay ___?" },
+      { "id": "f05", "en": "Good job ___ing!", "vi": "Giỏi lắm, con ___ rồi!" },
+      { "id": "f06", "en": "Are you ___?", "vi": "Con có ___ không?" },
+      { "id": "f07", "en": "Don't ___. ___ instead.", "vi": "Đừng ___. Thay vào đó ___." },
+      { "id": "f08", "en": "Where's ___?", "vi": "___ đâu rồi?" },
+      { "id": "f09", "en": "It's ___ time.", "vi": "Đến giờ ___ rồi." },
+      { "id": "f10", "en": "Gentle ___.", "vi": "Nhẹ nhàng ___ nào." },
+      { "id": "f11", "en": "Put your ___ in ___.", "vi": "Con để ___ vào ___." },
+      { "id": "f12", "en": "Can I have ___?", "vi": "Cho mẹ/bố ___ được không?" },
+      { "id": "f13", "en": "Look at ___!", "vi": "Nhìn ___ kìa!" },
+      { "id": "f14", "en": "Do you see ___?", "vi": "Con có thấy ___ không?" },
+      { "id": "f15", "en": "Let's count ___.", "vi": "Mình đếm ___ nào." }
+    ],
+    "coreWords": [
+      { "word": "cup", "group": "đồ dùng", "vi": "cái cốc" },
+      { "word": "plate", "group": "đồ dùng", "vi": "cái đĩa" },
+      { "word": "spoon", "group": "đồ dùng", "vi": "cái thìa" },
+      { "word": "fork", "group": "đồ dùng", "vi": "cái nĩa" },
+      { "word": "bowl", "group": "đồ dùng", "vi": "cái tô" },
+      { "word": "bag", "group": "đồ dùng", "vi": "cái túi" },
+      { "word": "box", "group": "đồ dùng", "vi": "cái hộp" },
+      { "word": "book", "group": "đồ dùng", "vi": "quyển sách" },
+      { "word": "chair", "group": "đồ dùng", "vi": "cái ghế" },
+      { "word": "table", "group": "đồ dùng", "vi": "cái bàn" },
+      { "word": "bed", "group": "đồ dùng", "vi": "cái giường" },
+      { "word": "door", "group": "đồ dùng", "vi": "cái cửa" },
+      { "word": "window", "group": "đồ dùng", "vi": "cửa sổ" },
+      { "word": "light", "group": "đồ dùng", "vi": "đèn" },
+      { "word": "phone", "group": "đồ dùng", "vi": "điện thoại" },
+      { "word": "key", "group": "đồ dùng", "vi": "chìa khoá" },
+      { "word": "toy", "group": "đồ dùng", "vi": "đồ chơi" },
+      { "word": "ball", "group": "đồ dùng", "vi": "quả bóng" },
+      { "word": "block", "group": "đồ dùng", "vi": "khối gỗ xếp hình" },
+      { "word": "crayon", "group": "đồ dùng", "vi": "bút sáp màu" },
+      { "word": "pillow", "group": "đồ dùng", "vi": "cái gối" },
+      { "word": "blanket", "group": "đồ dùng", "vi": "cái chăn" },
+      { "word": "towel", "group": "đồ dùng", "vi": "khăn tắm" },
+      { "word": "bucket", "group": "đồ dùng", "vi": "cái xô" },
+      { "word": "shoe", "group": "đồ dùng", "vi": "giày" },
+      { "word": "milk", "group": "đồ ăn", "vi": "sữa" },
+      { "word": "juice", "group": "đồ ăn", "vi": "nước ép" },
+      { "word": "water", "group": "đồ ăn", "vi": "nước lọc" },
+      { "word": "bread", "group": "đồ ăn", "vi": "bánh mì" },
+      { "word": "egg", "group": "đồ ăn", "vi": "trứng" },
+      { "word": "rice", "group": "đồ ăn", "vi": "cơm" },
+      { "word": "noodles", "group": "đồ ăn", "vi": "mì / phở" },
+      { "word": "soup", "group": "đồ ăn", "vi": "canh / súp" },
+      { "word": "fish", "group": "đồ ăn", "vi": "cá" },
+      { "word": "chicken", "group": "đồ ăn", "vi": "gà" },
+      { "word": "apple", "group": "đồ ăn", "vi": "táo" },
+      { "word": "banana", "group": "đồ ăn", "vi": "chuối" },
+      { "word": "orange", "group": "đồ ăn", "vi": "cam" },
+      { "word": "carrot", "group": "đồ ăn", "vi": "cà rốt" },
+      { "word": "cheese", "group": "đồ ăn", "vi": "phô mai" },
+      { "word": "yogurt", "group": "đồ ăn", "vi": "sữa chua" },
+      { "word": "cake", "group": "đồ ăn", "vi": "bánh ngọt" },
+      { "word": "candy", "group": "đồ ăn", "vi": "kẹo" },
+      { "word": "pizza", "group": "đồ ăn", "vi": "pizza" },
+      { "word": "pear", "group": "đồ ăn", "vi": "lê" },
+      { "word": "shirt", "group": "quần áo", "vi": "áo sơ mi / áo" },
+      { "word": "pants", "group": "quần áo", "vi": "quần dài" },
+      { "word": "socks", "group": "quần áo", "vi": "tất" },
+      { "word": "hat", "group": "quần áo", "vi": "mũ" },
+      { "word": "jacket", "group": "quần áo", "vi": "áo khoác" },
+      { "word": "dress", "group": "quần áo", "vi": "váy liền" },
+      { "word": "skirt", "group": "quần áo", "vi": "chân váy" },
+      { "word": "coat", "group": "quần áo", "vi": "áo măng tô" },
+      { "word": "gloves", "group": "quần áo", "vi": "găng tay" },
+      { "word": "pajamas", "group": "quần áo", "vi": "bộ đồ ngủ" },
+      { "word": "belt", "group": "quần áo", "vi": "thắt lưng" },
+      { "word": "scarf", "group": "quần áo", "vi": "khăn quàng" },
+      { "word": "sweater", "group": "quần áo", "vi": "áo len" },
+      { "word": "raincoat", "group": "quần áo", "vi": "áo mưa" },
+      { "word": "head", "group": "cơ thể", "vi": "đầu" },
+      { "word": "hair", "group": "cơ thể", "vi": "tóc" },
+      { "word": "eyes", "group": "cơ thể", "vi": "mắt" },
+      { "word": "nose", "group": "cơ thể", "vi": "mũi" },
+      { "word": "mouth", "group": "cơ thể", "vi": "miệng" },
+      { "word": "ears", "group": "cơ thể", "vi": "tai" },
+      { "word": "hands", "group": "cơ thể", "vi": "bàn tay" },
+      { "word": "fingers", "group": "cơ thể", "vi": "ngón tay" },
+      { "word": "feet", "group": "cơ thể", "vi": "bàn chân" },
+      { "word": "toes", "group": "cơ thể", "vi": "ngón chân" },
+      { "word": "teeth", "group": "cơ thể", "vi": "răng" },
+      { "word": "arm", "group": "cơ thể", "vi": "cánh tay" },
+      { "word": "leg", "group": "cơ thể", "vi": "chân" },
+      { "word": "tummy", "group": "cơ thể", "vi": "bụng" },
+      { "word": "back", "group": "cơ thể", "vi": "lưng" },
+      { "word": "happy", "group": "cảm xúc", "vi": "vui" },
+      { "word": "sad", "group": "cảm xúc", "vi": "buồn" },
+      { "word": "tired", "group": "cảm xúc", "vi": "mệt" },
+      { "word": "hungry", "group": "cảm xúc", "vi": "đói" },
+      { "word": "thirsty", "group": "cảm xúc", "vi": "khát" },
+      { "word": "angry", "group": "cảm xúc", "vi": "giận" },
+      { "word": "scared", "group": "cảm xúc", "vi": "sợ" },
+      { "word": "sleepy", "group": "cảm xúc", "vi": "buồn ngủ" },
+      { "word": "excited", "group": "cảm xúc", "vi": "háo hức" },
+      { "word": "sorry", "group": "cảm xúc", "vi": "xin lỗi / tiếc" },
+      { "word": "proud", "group": "cảm xúc", "vi": "tự hào" },
+      { "word": "silly", "group": "cảm xúc", "vi": "ngớ ngẩn, vui nhộn" },
+      { "word": "calm", "group": "cảm xúc", "vi": "bình tĩnh" },
+      { "word": "cold", "group": "cảm xúc", "vi": "lạnh" },
+      { "word": "hot", "group": "cảm xúc", "vi": "nóng" },
+      { "word": "red", "group": "màu", "vi": "đỏ" },
+      { "word": "blue", "group": "màu", "vi": "xanh dương" },
+      { "word": "green", "group": "màu", "vi": "xanh lá" },
+      { "word": "yellow", "group": "màu", "vi": "vàng" },
+      { "word": "purple", "group": "màu", "vi": "tím" },
+      { "word": "pink", "group": "màu", "vi": "hồng" },
+      { "word": "black", "group": "màu", "vi": "đen" },
+      { "word": "white", "group": "màu", "vi": "trắng" },
+      { "word": "brown", "group": "màu", "vi": "nâu" },
+      { "word": "one", "group": "số", "vi": "một" },
+      { "word": "two", "group": "số", "vi": "hai" },
+      { "word": "three", "group": "số", "vi": "ba" },
+      { "word": "four", "group": "số", "vi": "bốn" },
+      { "word": "five", "group": "số", "vi": "năm" },
+      { "word": "six", "group": "số", "vi": "sáu" },
+      { "word": "seven", "group": "số", "vi": "bảy" },
+      { "word": "eight", "group": "số", "vi": "tám" },
+      { "word": "nine", "group": "số", "vi": "chín" },
+      { "word": "ten", "group": "số", "vi": "mười" },
+      { "word": "kitchen", "group": "nơi chốn", "vi": "bếp" },
+      { "word": "bathroom", "group": "nơi chốn", "vi": "phòng tắm" },
+      { "word": "bedroom", "group": "nơi chốn", "vi": "phòng ngủ" },
+      { "word": "living room", "group": "nơi chốn", "vi": "phòng khách" },
+      { "word": "garden", "group": "nơi chốn", "vi": "vườn" },
+      { "word": "park", "group": "nơi chốn", "vi": "công viên" },
+      { "word": "school", "group": "nơi chốn", "vi": "trường học" },
+      { "word": "car", "group": "nơi chốn", "vi": "xe hơi" },
+      { "word": "bus", "group": "nơi chốn", "vi": "xe buýt" },
+      { "word": "house", "group": "nơi chốn", "vi": "nhà" },
+      { "word": "eat", "group": "động từ", "vi": "ăn" },
+      { "word": "drink", "group": "động từ", "vi": "uống" },
+      { "word": "sleep", "group": "động từ", "vi": "ngủ" },
+      { "word": "wake up", "group": "động từ", "vi": "thức dậy" },
+      { "word": "brush", "group": "động từ", "vi": "chải / đánh" },
+      { "word": "wash", "group": "động từ", "vi": "rửa" },
+      { "word": "dress", "group": "động từ", "vi": "mặc đồ" },
+      { "word": "put on", "group": "động từ", "vi": "mặc / đeo vào" },
+      { "word": "take off", "group": "động từ", "vi": "cởi ra" },
+      { "word": "sit", "group": "động từ", "vi": "ngồi" },
+      { "word": "stand", "group": "động từ", "vi": "đứng" },
+      { "word": "walk", "group": "động từ", "vi": "đi bộ" },
+      { "word": "run", "group": "động từ", "vi": "chạy" },
+      { "word": "jump", "group": "động từ", "vi": "nhảy" },
+      { "word": "play", "group": "động từ", "vi": "chơi" },
+      { "word": "read", "group": "động từ", "vi": "đọc" },
+      { "word": "draw", "group": "động từ", "vi": "vẽ" },
+      { "word": "paint", "group": "động từ", "vi": "tô màu / sơn" },
+      { "word": "sing", "group": "động từ", "vi": "hát" },
+      { "word": "dance", "group": "động từ", "vi": "nhảy múa" },
+      { "word": "help", "group": "động từ", "vi": "giúp" },
+      { "word": "clean", "group": "động từ", "vi": "dọn dẹp / lau" },
+      { "word": "tidy up", "group": "động từ", "vi": "dọn gọn" },
+      { "word": "share", "group": "động từ", "vi": "chia sẻ" },
+      { "word": "hug", "group": "động từ", "vi": "ôm" },
+      { "word": "count", "group": "động từ", "vi": "đếm" },
+      { "word": "look", "group": "động từ", "vi": "nhìn" },
+      { "word": "listen", "group": "động từ", "vi": "nghe" },
+      { "word": "come", "group": "động từ", "vi": "đến / lại đây" },
+      { "word": "go", "group": "động từ", "vi": "đi" }
+    ],
+    "phrasesBySlot": {
+      "morning": [
+        { "en": "Good morning! Time to wake up.", "vi": "Chào buổi sáng! Đến giờ thức dậy.", "reply": "Hi! / Morning!", "week": 1 },
+        { "en": "Let's get dressed.", "vi": "Mình cùng mặc đồ nào.", "reply": "Ok!", "week": 1 },
+        { "en": "Time to brush your teeth.", "vi": "Đến giờ đánh răng.", "reply": "Yes!", "week": 1 },
+        { "en": "Good job brushing your teeth!", "vi": "Giỏi lắm, con đánh răng xong rồi!", "reply": "Thank you!", "week": 1 },
+        { "en": "Do you want milk or juice?", "vi": "Con muốn sữa hay nước ép?", "reply": "Milk / Juice", "week": 1 },
+        { "en": "Let's eat breakfast together.", "vi": "Mình cùng ăn sáng nào.", "reply": "Yes!", "week": 1 }
+      ],
+      "day": [
+        { "en": "Where's your bag?", "vi": "Túi của con đâu rồi?", "reply": "Here it is!", "week": 1 },
+        { "en": "Let's put on your shoes.", "vi": "Mình xỏ giày vào nào.", "reply": "Ok", "week": 1 },
+        { "en": "Can you find the red ball?", "vi": "Con tìm giúp bố/mẹ quả bóng đỏ được không?", "reply": "Here it is", "week": 1 },
+        { "en": "Let's count the blocks.", "vi": "Mình đếm khối gỗ nào.", "reply": "One, two, three…", "week": 1 }
+      ],
+      "evening": [
+        { "en": "Time to clean up.", "vi": "Đến giờ dọn dẹp.", "reply": "Ok!", "week": 1 },
+        { "en": "Can you put the toys in the box?", "vi": "Con cho đồ chơi vào hộp được không?", "reply": "Yes", "week": 1 },
+        { "en": "Let's wash your hands.", "vi": "Mình rửa tay nào.", "reply": "Ok", "week": 1 },
+        { "en": "Do you want rice or noodles?", "vi": "Con muốn cơm hay mì?", "reply": "Rice / Noodles", "week": 1 },
+        { "en": "Time to eat dinner.", "vi": "Đến giờ ăn tối.", "reply": "Yay!", "week": 1 }
+      ],
+      "bedtime": [
+        { "en": "Time for bed. Good night!", "vi": "Đến giờ đi ngủ. Chúc ngủ ngon!", "reply": "Good night", "week": 1 },
+        { "en": "Are you sleepy?", "vi": "Con buồn ngủ rồi à?", "reply": "Yes", "week": 1 },
+        { "en": "Gentle hugs. Good night, my love.", "vi": "Ôm nhẹ nào. Ngủ ngon nhé con yêu.", "reply": "Good night", "week": 1 },
+        { "en": "Are you sad? I'm here.", "vi": "Con buồn à? Bố/mẹ ở đây.", "reply": "(bé nói lại 1 từ)", "week": 1 },
+        { "en": "Don't cry. Let's take a deep breath.", "vi": "Đừng khóc. Mình hít thở sâu nào.", "reply": "Ok", "week": 1 }
+      ]
+    },
+    "games": [
+      { "id": "g01", "name": "Simon says", "rules": "Khi nói \"Simon says\" trước thì bé làm theo; không có \"Simon says\" thì không làm.", "sentences": ["Simon says touch your nose.", "Simon says touch your toes.", "Touch your ears.", "Simon says clap your hands."] },
+      { "id": "g02", "name": "I spy", "rules": "Bố/mẹ nói \"I spy something ___\", bé đoán đồ vật trong phòng.", "sentences": ["I spy something red.", "I spy something round.", "I spy something soft."] }
+    ]
+  },
+  "weeks": [
+    {
+      "week": 1,
+      "phase": 1,
+      "simLesson": "IPA + SIMBE U1L1",
+      "theme": "Giới thiệu bản thân & công ty",
+      "isConsolidation": false,
+      "pronunciationFocus": ["Âm cuối -s/-es", "Trọng âm từ Oo/oO"],
+      "grammarFocus": ["Present simple (I work / he works)"],
+      "newChunks": ["I'm a ___ at ___", "I work for / in ___", "specialize in ___", "My background is in ___"],
+      "reviewOf": [],
+      "audioLinks": [{ "label": "Todd – What is the city like? (elllo A2)", "url": "https://elllo.org/video/A2BEG/A2-019-TODD-ADJECTIVES-TAICHUNG.htm" }],
+      "newsTopics": [],
+      "weeklyLetter": "Tuần 1 là tuần đầu: bạn đã có chỗ đứng. Hãy để việc nghe và nói đều đặn trước, phần chính xác sẽ đến sau.",
+      "days": [
+        {
+          "dow": 1,
+          "dayFocus": "listening",
+          "items": [
+            { "id": "w1d1_dict01", "type": "dictation", "level": "A2", "audioText": "I work for a payment company in Ho Chi Minh City.", "stressMarked": "I work FOR a PAYment COMpany in Ho Chi Minh CITY.", "finalSounds": ["works"], "checkKeywords": ["work", "payment", "company", "city"], "widget": { "short": "Tôi làm việc ở công ty thanh toán", "emoji": "💳" } },
+            { "id": "w1d1_dict02", "type": "dictation", "level": "A2", "audioText": "My job title is Product Operations Specialist.", "stressMarked": "My JOB TITLE is PROduct OPerations SPEcialist.", "finalSounds": ["title"], "checkKeywords": ["job", "title", "product", "operations", "specialist"], "widget": { "short": "Chức danh của tôi", "emoji": "🪪" } },
+            { "id": "w1d1_dict03", "type": "dictation", "level": "A2", "audioText": "I work in the payment services department.", "stressMarked": "I work in the PAYment SERvices dePARTment.", "finalSounds": ["services"], "checkKeywords": ["work", "payment", "services", "department"], "widget": { "short": "Tôi làm ở bộ phận dịch vụ thanh toán", "emoji": "🏢" } },
+            { "id": "w1d1_dict04", "type": "dictation", "level": "A2", "audioText": "Our team checks transactions every morning.", "stressMarked": "Our TEAM CHECKS transACtions EVery MORning.", "finalSounds": ["checks", "transactions"], "checkKeywords": ["team", "checks", "transactions", "morning"], "widget": { "short": "Nhóm tôi kiểm tra giao dịch mỗi sáng", "emoji": "☀️" } },
+            { "id": "w1d1_dict05", "type": "dictation", "level": "A2", "audioText": "My company provides payment services to merchants.", "stressMarked": "My COMpany proVIDES PAYment SERvices to MERchants.", "finalSounds": ["provides", "merchants"], "checkKeywords": ["company", "provides", "payment", "merchants"], "widget": { "short": "Công ty cung cấp dịch vụ cho merchant", "emoji": "🛒" } },
+            { "id": "w1d1_dict06", "type": "dictation", "level": "A2", "audioText": "I have worked here for three years.", "stressMarked": "I have WORKED here for THREE YEARS.", "finalSounds": ["years"], "checkKeywords": ["worked", "here", "three", "years"], "widget": { "short": "Tôi làm ở đây ba năm", "emoji": "📅" } },
+            { "id": "w1d1_dict07", "type": "dictation", "level": "A2", "audioText": "Before this job, I worked at a bank.", "stressMarked": "beFORE this JOB, I WORKED at a BANK.", "finalSounds": ["bank"], "checkKeywords": ["before", "job", "worked", "bank"], "widget": { "short": "Trước đây tôi làm ở ngân hàng", "emoji": "🏦" } },
+            { "id": "w1d1_dict08", "type": "dictation", "level": "A2", "audioText": "Nice to meet you. I hope we can work together.", "stressMarked": "NICE to MEET you. I HOPE we can WORK toGETHer.", "finalSounds": ["meet", "hope"], "checkKeywords": ["nice", "meet", "hope", "work", "together"], "widget": { "short": "Rất vui được gặp bạn", "emoji": "🤝" } },
+            { "id": "w1d1_short", "type": "shadow", "level": "A2", "title": "Shadowing: Todd – What is the city like?", "linkLabel": "Mở video elllo (A2)", "instructions": "Bật transcript, nghe 1 cụm, lặp ngay theo cùng nhịp. Chú ý: is, it's, really, nice.", "widget": { "short": "Shadowing Todd", "emoji": "🎧" } }
+          ]
+        },
+        {
+          "dow": 2,
+          "dayFocus": "grammar",
+          "items": [
+            {
+              "id": "w1d2_gram", "type": "grammar", "level": "A2",
+              "pattern": "I/you/we/they + V  ·  he/she/it + V-s/-es  ·  do/does cho câu hỏi và phủ định",
+              "explanationVi": "Với I, you, we, they: động từ giữ nguyên (I work, we check). Với he, she, it: thêm -s hoặc -es (She works, he checks, it provides). Câu phủ định và câu hỏi dùng do/does: I don't work…, Does she work…? (Không thêm -s vào động từ sau do/does.)",
+              "exercises": [
+                { "question": "My company ___ payment services. (provide / provides)", "options": ["provide", "provides"], "answer": "provides" },
+                { "question": "She ___ at the bank. (work / works)", "options": ["work", "works"], "answer": "works" },
+                { "question": "___ you work on Fridays? (Do / Does)", "options": ["Do", "Does"], "answer": "Do" },
+                { "question": "He doesn't ___ in this office. (work / works)", "options": ["work", "works"], "answer": "work" },
+                { "question": "It ___ every morning. (check / checks)", "options": ["check", "checks"], "answer": "checks" }
+              ],
+              "widget": { "short": "Present simple", "emoji": "📘" }
+            },
+            {
+              "id": "w1d2_family", "type": "wordFamily", "level": "A2",
+              "base": "decide",
+              "forms": [
+                { "word": "decide", "pos": "verb", "example": "We need to decide today." },
+                { "word": "decision", "pos": "noun", "example": "Our team made a quick decision." },
+                { "word": "decisive", "pos": "adjective", "example": "This is a decisive step for our project." },
+                { "word": "decisively", "pos": "adverb", "example": "He acted decisively when the system failed." }
+              ],
+              "exercises": [
+                { "question": "She made the final ___ about the refund. (decide / decision / decisive)", "options": ["decide", "decision", "decisive"], "answer": "decision" },
+                { "question": "This is a ___ step for our project. (decide / decision / decisive)", "options": ["decide", "decision", "decisive"], "answer": "decisive" },
+                { "question": "We need to ___ before Friday. (decide / decision / decisive)", "options": ["decide", "decision", "decisive"], "answer": "decide" }
+              ],
+              "widget": { "short": "Họ từ: decide", "emoji": "🧩" }
+            },
+            {
+              "id": "w1d2_produce", "type": "wordFamily", "level": "A2",
+              "base": "produce",
+              "forms": [
+                { "word": "produce", "pos": "verb", "example": "Our team produces monthly reports." },
+                { "word": "product", "pos": "noun", "example": "This product helps merchants get paid faster." },
+                { "word": "production", "pos": "noun", "example": "Production starts next week." },
+                { "word": "productive", "pos": "adjective", "example": "It was a productive meeting." }
+              ],
+              "exercises": [
+                { "question": "Our company is a leading ___ of payment services. (producer / production / produce)", "options": ["producer", "production", "produce"], "answer": "producer" }
+              ],
+              "widget": { "short": "Họ từ: produce", "emoji": "🏭" }
+            },
+            {
+              "id": "w1d2_trans", "type": "translationSet", "level": "A2", "format": "câu Việt + chunk trong ngoặc",
+              "chunk": "I work in / I work for",
+              "tip": "Chú ý: 'in' dùng cho phòng ban, 'for' dùng cho công ty.",
+              "pairs": [
+                { "vi": "Tôi làm việc ở công ty thanh toán. (work for)", "en": "I work for a payment company." },
+                { "vi": "Tôi làm ở bộ phận vận hành. (work in)", "en": "I work in the operations department." },
+                { "vi": "Nhóm tôi kiểm tra giao dịch mỗi ngày. (check)", "en": "My team checks transactions every day." },
+                { "vi": "Công ty tôi cung cấp dịch vụ ví điện tử. (provide)", "en": "My company provides e-wallet services." },
+                { "vi": "Chị ấy làm việc với khách hàng doanh nghiệp. (work with)", "en": "She works with corporate clients." }
+              ],
+              "widget": { "short": "Dịch: present simple", "emoji": "🔁" }
+            }
+          ]
+        },
+        {
+          "dow": 3,
+          "dayFocus": "chunks",
+          "items": [
+            {
+              "id": "w1d3_set", "type": "translationSet", "level": "A2", "format": "1 chunk – nhiều ngữ cảnh",
+              "chunk": "specialize in",
+              "tip": "Chú ý cách dùng specialize in + danh từ hoặc V-ing trong từng ngữ cảnh.",
+              "pairs": [
+                { "vi": "Công ty chúng tôi chuyên về dịch vụ thanh toán cho doanh nghiệp nhỏ.", "en": "My company specializes in payment services for small businesses." },
+                { "vi": "Nhóm tôi chuyên xử lý tra soát giao dịch.", "en": "My team specializes in handling transaction disputes." },
+                { "vi": "Anh ấy chuyên về bảo mật dữ liệu.", "en": "He specializes in data security." },
+                { "vi": "Ngân hàng này chuyên cho vay mua nhà.", "en": "This bank specializes in home loans." },
+                { "vi": "Tôi chuyên phân tích báo cáo vận hành.", "en": "I specialize in analyzing operational reports." },
+                { "vi": "Cửa hàng đó chuyên bán đồ điện tử.", "en": "That shop specializes in electronics." },
+                { "vi": "Chị ấy chuyên tuyển dụng nhân sự kỹ thuật.", "en": "She specializes in recruiting technical staff." },
+                { "vi": "Công ty chúng tôi chuyên về ví điện tử.", "en": "Our company specializes in e-wallets." },
+                { "vi": "Tôi chuyên làm việc với khách hàng doanh nghiệp.", "en": "I specialize in working with corporate clients." },
+                { "vi": "Trường này chuyên đào tạo kỹ sư.", "en": "This school specializes in training engineers." }
+              ],
+              "widget": { "short": "Chunk: specialize in", "emoji": "🎯" }
+            },
+            {
+              "id": "w1d3_pron", "type": "pron", "level": "A2",
+              "title": "Âm cuối -s/-es và trọng âm Oo / oO",
+              "rules": [
+                "Sau âm vô thanh (k, p, t, f) → /s/: works /wɜːrks/",
+                "Sau nguyên âm và phụ âm hữu thanh → /z/: runs /rʌnz/, plays /pleɪz/",
+                "Sau s, z, ch, sh, x, ge → /ɪz/: produces /prəˈduːsɪz/, watches /ˈwɒtʃɪz/",
+                "Danh từ 2 âm tiết thường nhấn âm đầu (Oo); động từ 2 âm tiết thường nhấn âm sau (oO)"
+              ],
+              "items": [
+                { "text": "record", "stressMarked": "REcord (n) / reCORD (v)" },
+                { "text": "present", "stressMarked": "PREsent (n) / preSENT (v)" },
+                { "text": "import", "stressMarked": "IMport (n) / imPORT (v)" },
+                { "text": "export", "stressMarked": "EXport (n) / exPORT (v)" },
+                { "text": "produce", "stressMarked": "PROduce (n) / proDUCE (v)" }
+              ],
+              "widget": { "short": "Âm cuối -s và trọng âm", "emoji": "🔊" }
+            },
+            {
+              "id": "w1d3_rec", "type": "recording", "level": "A2",
+              "prompt": "Tell me about your company. (Nói 1 phút, không đọc giấy.)",
+              "seconds": 60,
+              "criteria": ["Trôi chảy", "Nhịp điệu & âm cuối", "Tự nhiên (không dịch từng chữ)"],
+              "widget": { "short": "Ghi âm 1 phút", "emoji": "🎙️" }
+            }
+          ]
+        },
+        {
+          "dow": 4,
+          "dayFocus": "listening2",
+          "items": [
+            {
+              "id": "w1d4_dict", "type": "dictation", "level": "A2",
+              "audioText": "I'm Minh. I work in the Payment Operations team at a fintech company in Ho Chi Minh City. We check transactions every day and handle customer complaints. When a payment fails, we find the reason and fix it. My job is to make sure refunds are sent on time. I've worked here for three years, and I really enjoy solving problems.",
+              "stressMarked": "I'm MINH. I work in the PAYment opeRAtions TEAM at a FINtech COMpany in Ho Chi Minh CITY.",
+              "finalSounds": ["checks", "complaints", "payment", "refunds"],
+              "checkKeywords": ["payment", "operations", "transactions", "complaints", "refunds", "three", "years"],
+              "widget": { "short": "Minh – giới thiệu đoạn dài", "emoji": "👋" }
+            },
+            {
+              "id": "w1d4_quiz", "type": "quiz", "level": "A2",
+              "exercises": [
+                { "question": "Where does Minh work?", "options": ["In a bank", "At a fintech company in Ho Chi Minh City", "At a school"], "answer": "At a fintech company in Ho Chi Minh City" },
+                { "question": "What does his team do every day?", "options": ["Check transactions", "Teach English", "Design cars"], "answer": "Check transactions" },
+                { "question": "How long has he worked there?", "options": ["Three years", "Three months", "Ten years"], "answer": "Three years" }
+              ],
+              "widget": { "short": "Hiểu ý chính", "emoji": "🧠" }
+            },
+            {
+              "id": "w1d4_vocab", "type": "grammar", "level": "A2",
+              "pattern": "Từ mới của bài: operations · complaint · refund · on time",
+              "explanationVi": "operations: các hoạt động vận hành. complaint: khiếu nại. refund: hoàn tiền. on time: đúng giờ.",
+              "exercises": [
+                { "question": "Our team handles customer ___. (complaint / complaints)", "options": ["complaint", "complaints"], "answer": "complaints" },
+                { "question": "Please send the ___ on time. (refund / refunds)", "options": ["refund", "refunds"], "answer": "refund" }
+              ],
+              "widget": { "short": "Từ mới", "emoji": "📝" }
+            }
+          ]
+        },
+        {
+          "dow": 5,
+          "dayFocus": "interview",
+          "items": [
+            {
+              "id": "w1d5_intro", "type": "recording", "level": "A2",
+              "prompt": "Giới thiệu bản thân 30 giây: tên, chức danh, công ty, kinh nghiệm, một việc bạn đang làm. Không đọc giấy.",
+              "seconds": 30,
+              "criteria": ["Trôi chảy", "Nhịp điệu & âm cuối", "Tự nhiên"],
+              "widget": { "short": "Giới thiệu 30 giây", "emoji": "🎤" }
+            },
+            {
+              "id": "w1d5_free", "type": "freeTalk", "level": "A2",
+              "topic": "A typical day at my job",
+              "prompts": ["What do you do first in the morning?", "Which tasks take most of your time?", "What do you enjoy most?"],
+              "goal": "Nói liên tục 2 phút, dùng ít nhất 3 từ mới của tuần, không kịch bản.",
+              "seconds": 120,
+              "widget": { "short": "Free talk 2 phút", "emoji": "⏱️" }
+            },
+            {
+              "id": "w1d5_write", "type": "write", "level": "A2",
+              "prompt": "Viết 1 tin Slack ngắn cho đồng nghiệp mới (dùng ít nhất 2 chunk của tuần).",
+              "sample": "Hi team, I'm starting on Monday. I'll work on the reconciliation report with Lan. Could you send me the dashboard link when you have a chance? Thanks!",
+              "widget": { "short": "Viết 1 Slack", "emoji": "💬" }
+            }
+          ]
+        },
+        {
+          "dow": 6,
+          "dayFocus": "roleplay",
+          "items": [
+            {
+              "id": "w1d6_roleplay", "type": "roleplay", "level": "A2",
+              "scenario": "Networking at a coffee break (tình huống SIM U1L1)",
+              "roleA": "Bạn: mới gặp đồng nghiệp ở buổi networking.",
+              "roleB": "Linh: product manager ở công ty khác.",
+              "tasks": ["Chào và giới thiệu tên, công ty", "Nói chức danh và công việc chính", "Nói kinh nghiệm", "Nói công ty chuyên về gì", "Kết thúc lịch sự"],
+              "usefulExpressions": ["I don't think we've met.", "I'm a … at …", "My background is in …", "My company specializes in …", "Let's stay in touch."],
+              "turns": [
+                { "speaker": "B", "line": "Hi, I don't think we've met. I'm Linh." },
+                { "speaker": "A", "goal": "Chào lại và giới thiệu tên + công ty", "hint": "Nice to meet you. I'm … I work for …", "sample": "Nice to meet you, Linh. I'm Minh. I work for a fintech company." },
+                { "speaker": "B", "line": "What do you do?" },
+                { "speaker": "A", "goal": "Nói chức danh + công việc chính", "hint": "I'm a … at … / I work in the … department", "sample": "I'm a payment operations specialist. I work in the operations department." },
+                { "speaker": "B", "line": "How long have you been in this field?" },
+                { "speaker": "A", "goal": "Nói kinh nghiệm", "hint": "My background is in … / I've been here for …", "sample": "My background is in payments. I've been here for three years." },
+                { "speaker": "B", "line": "That's interesting. Where's your company located?" },
+                { "speaker": "A", "goal": "Nói công ty chuyên về gì", "hint": "My company specializes in …", "sample": "We're in Ho Chi Minh City. My company specializes in payment services." },
+                { "speaker": "B", "line": "We should stay in touch!" },
+                { "speaker": "A", "goal": "Kết thúc lịch sự", "hint": "Nice talking with you. Let's stay in touch.", "sample": "Nice talking with you, Linh. Let's stay in touch." }
+              ],
+              "widget": { "short": "Đóng vai networking", "emoji": "☕" }
+            }
+          ]
+        },
+        {
+          "dow": 7,
+          "dayFocus": "kid_review",
+          "items": [
+            {
+              "id": "w1d7_kid", "type": "kid", "level": "A2",
+              "frames": ["Time to ___.", "Let's ___."],
+              "slot": "all",
+              "sentences": ["Good morning! Time to wake up.", "Let's get dressed.", "Time to brush your teeth.", "Let's eat breakfast together.", "Where's your bag?", "Let's put on your shoes.", "Can you find the red ball?", "Let's count the blocks.", "Time to clean up.", "Let's wash your hands.", "Time to eat dinner.", "Time for bed. Good night!"],
+              "widget": { "short": "Gói câu với con", "emoji": "👨‍👦" }
+            },
+            {
+              "id": "w1d7_game", "type": "kid", "level": "A2",
+              "game": "Simon says",
+              "frames": [],
+              "slot": "game",
+              "sentences": ["Simon says touch your nose.", "Simon says touch your toes.", "Touch your ears.", "Simon says clap your hands."],
+              "widget": { "short": "Trò chơi Simon says", "emoji": "🎮" }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
