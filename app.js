@@ -70,7 +70,7 @@
   let ITEMS = {};
   let WEEK0_CACHE = null;
   let voices = [];
-  const mem = { trState: {}, rpState: {}, mcq: {}, dict: {}, review: { queue: [], i: 0, revealed: false }, rec: null };
+  const mem = { trState: {}, rpState: {}, mcq: {}, dict: {}, said: {}, listenId: null, recText: '', review: { queue: [], i: 0, revealed: false }, rec: null };
 
   function loadProgress() {
     progress = Object.assign(JSON.parse(JSON.stringify(DEFAULT_PROGRESS)), store.get('progress', {}));
@@ -229,7 +229,26 @@
     try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e) { /* bỏ qua */ }
   }
   document.addEventListener('pointerdown', unlockSpeech, { once: true, capture: true });
+  // Giọng đã thu sẵn (audio/*.m4a) phát được cả khi công tắc im lặng bật.
+  // Không có file thì dùng giọng đọc của trình duyệt như trước.
+  function audioKey(text) {
+    let x = 2166136261;
+    for (let i = 0; i < text.length; i++) { x ^= text.charCodeAt(i); x = Math.imul(x, 16777619) >>> 0; }
+    return (x >>> 0).toString(16).padStart(8, '0');
+  }
+  let currentAudio = null;
   function speak(text, slow) {
+    const clean = String(text).replace(/\*/g, '');
+    if (currentAudio) { currentAudio.pause(); currentAudio = null; }
+    if (window.speechSynthesis) speechSynthesis.cancel();
+    const a = new Audio('audio/' + audioKey(clean) + (slow ? '-s' : '') + '.m4a');
+    let fellBack = false;
+    const fallback = () => { if (fellBack) return; fellBack = true; currentAudio = null; speakSynth(clean, slow); };
+    a.onerror = fallback;
+    currentAudio = a;
+    a.play().catch(fallback);
+  }
+  function speakSynth(text, slow) {
     if (!window.speechSynthesis) { toast('Trình duyệt này không đọc được văn bản'); return; }
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(String(text).replace(/\*/g, ''));
@@ -306,6 +325,9 @@
     mem.rec = { rec, stream, chunks: [], id, seconds, kind, t0: Date.now(), timer: null };
     rec.ondataavailable = e => { if (e.data && e.data.size) mem.rec.chunks.push(e.data); };
     rec.onstop = () => recFinish();
+    mem.recText = '';
+    listenStart(t => { mem.recText = t; const el = document.getElementById('rec-said'); if (el) el.textContent = t; },
+      t => { if (t) mem.recText = t; });
     rec.start();
     mem.rec.timer = setInterval(() => {
       if (!mem.rec) return;
@@ -327,10 +349,13 @@
     const elapsed = Math.round((Date.now() - cur.t0) / 1000);
     const blob = new Blob(cur.chunks, { type: cur.rec.mimeType || 'audio/webm' });
     const key = uid('rec');
+    const text = (mem.recText || '').trim();
+    listenStop();
+    mem.recText = '';
     try {
       await idb.put(key, blob);
       const week = (findItem(cur.id) || {}).week;
-      progress.recs.push({ key, itemId: cur.id, kind: cur.kind, date: todayKey(), seconds: elapsed, week: week ? week.week : null });
+      progress.recs.push({ key, itemId: cur.id, kind: cur.kind, date: todayKey(), seconds: elapsed, week: week ? week.week : null, text });
       markSpeakToday(); saveProgress();
       toast('Đã lưu bản ghi âm');
     } catch (e) { toast('Không lưu được file ghi âm trên máy này'); }
@@ -338,6 +363,61 @@
   }
 
   // ---------- Đánh dấu xong ----------
+  // ---------- Nhận giọng nói thành chữ ----------
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+  let recog = null;
+  function listenStart(onText, onEnd) {
+    if (!SpeechRec) { toast('Máy này chưa nhận được giọng nói. Hãy gõ chữ.'); return false; }
+    listenStop();
+    const r = new SpeechRec();
+    recog = r;
+    r.lang = 'en-US'; r.interimResults = true; r.continuous = true;
+    let fin = '';
+    r.onresult = e => {
+      let interim = '';
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        const res = e.results[i];
+        if (res.isFinal) fin += res[0].transcript + ' '; else interim += res[0].transcript;
+      }
+      onText((fin + interim).trim());
+    };
+    r.onerror = e => { if (e.error !== 'no-speech' && e.error !== 'aborted') toast('Chưa nhận được giọng nói. Hãy gõ chữ.'); };
+    r.onend = () => { if (recog === r) recog = null; if (onEnd) onEnd(fin.trim()); };
+    try { r.start(); return true; }
+    catch (e) { recog = null; toast('Không bật được micro nhận giọng'); return false; }
+  }
+  function listenStop() { if (recog) { try { recog.stop(); } catch (e) { /* bỏ qua */ } } }
+  // % từ khoá của câu mẫu có trong câu bạn nói
+  function keywordScore(expected, said) {
+    const exp = normWords(expected).filter(w => w.length > 2);
+    const got = new Set(normWords(said));
+    if (!exp.length) return 0;
+    return Math.round(exp.filter(w => got.has(w)).length / exp.length * 100);
+  }
+  function syncDictTyped(id) {
+    const el = document.getElementById('dict-input');
+    if (el) mem.dict[id] = { ...(mem.dict[id] || {}), typed: el.value };
+  }
+  function dictMic(id) {
+    if (mem.listenId === id) { listenStop(); mem.listenId = null; syncDictTyped(id); return render(); }
+    mem.listenId = id;
+    const ok = listenStart(text => { const el = document.getElementById('dict-input'); if (el) el.value = text; },
+      () => { mem.listenId = null; syncDictTyped(id); render(); });
+    if (!ok) mem.listenId = null;
+    render();
+  }
+  function trMic(id, i) {
+    const key = id + ':' + i;
+    listenStart(text => { const el = document.getElementById('tr-typed'); if (el) el.value = text; },
+      text => { mem.said[key] = text; render(); });
+    render();
+  }
+  function trCheck(id, i) {
+    const el = document.getElementById('tr-typed');
+    mem.said[id + ':' + i] = el ? el.value : '';
+    render();
+  }
+
   function markDone(id, extra) {
     progress.items[id] = { ...(progress.items[id] || {}), done: true, at: Date.now(), ...(extra || {}) };
     const f = findItem(id);
@@ -356,7 +436,7 @@
     const extra = {};
     const d = mem.dict[id];
     if (d && d.pct != null) extra.pct = d.pct;
-    if (f && f.item.type === 'quiz' || (f && f.item.type === 'grammar') || (f && f.item.type === 'wordFamily')) {
+    if (f && (f.item.type === 'quiz' || f.item.type === 'grammar' || f.item.type === 'wordFamily')) {
       const ex = (f.item.exercises || []);
       extra.score = ex.filter((e, qi) => mem.mcq[id + ':' + qi] === e.answer).length + '/' + ex.length;
     }
@@ -366,9 +446,17 @@
     }
     if (f && f.item.type === 'kid') extra.spoke = true;
     markDone(id, extra);
-    toast('Xong! Qua bài tiếp');
-    const back = f ? '#/learn?week=' + f.week.week + '&day=' + f.day.dow : '#/learn';
-    location.hash = back;
+    listenStop();
+    if (!f) { location.hash = '#/learn'; return; }
+    const items = f.day.items;
+    const i = items.findIndex(x => x.id === id);
+    const next = items[i + 1];
+    if (next) {
+      location.hash = '#/learn?week=' + f.week.week + '&day=' + f.day.dow + '&item=' + next.id;
+    } else {
+      location.hash = '#/learn?week=' + f.week.week + '&day=' + f.day.dow;
+      toast('Xong ngày rồi 🎉');
+    }
   }
 
   // ---------- Dictation ----------
@@ -618,14 +706,14 @@
   }
   function bodyDictation(it) {
     const d = mem.dict[it.id] || {};
-    return '<h3>Nghe và gõ lại đúng từng từ</h3>' +
-      '<div class="row"><button class="btn" data-act="dict-play" data-id="' + esc(it.id) + '">▶︎ Nghe</button><button class="btn ghost" data-act="dict-slow" data-id="' + esc(it.id) + '">🐢 Chậm</button></div>' +
-      '<p class="small muted">Nghe tối đa 3 lần rồi mới gõ. Gõ theo tai, không xem chữ.</p>' +
-      '<textarea id="dict-input" placeholder="Gõ lại câu bạn nghe được…">' + esc(d.typed || '') + '</textarea>' +
-      '<div class="row" style="margin-top:8px"><button class="btn green" data-act="dict-check" data-id="' + esc(it.id) + '">Kiểm tra</button></div>' +
-      (d.html ? '<div class="card" style="margin-top:12px"><div class="item-title">Kết quả: ' + d.pct + '% đúng</div><div class="diff" style="font-size:1.15rem;line-height:1.9">' + d.html + '</div>' +
-        (it.stressMarked ? '<p class="small" style="margin-top:8px"><strong>Trọng âm:</strong> <span class="stress">' + esc(it.stressMarked) + '</span></p>' : '') +
-        '<p class="small muted">Đáp án: ' + esc(it.audioText) + '</p></div>' : '');
+    const listening = mem.listenId === it.id;
+    return '<h3>Nghe và gõ lại</h3>' +
+      '<div class="row"><button class="btn" data-act="dict-play" data-id="' + esc(it.id) + '">▶︎ Nghe</button><button class="btn ghost" data-act="dict-slow" data-id="' + esc(it.id) + '">🐢</button></div>' +
+      '<textarea id="dict-input" placeholder="Gõ hoặc nói…">' + esc(d.typed || '') + '</textarea>' +
+      '<div class="row" style="margin-top:8px"><button class="btn ghost" data-act="dict-mic" data-id="' + esc(it.id) + '">' + (listening ? '⏹ Dừng' : '🎙 Nói') + '</button>' +
+      '<button class="btn green" data-act="dict-check" data-id="' + esc(it.id) + '">Kiểm tra</button></div>' +
+      (d.html ? '<div class="card" style="margin-top:12px"><div class="item-title">' + d.pct + '%</div><div class="diff" style="font-size:1.15rem;line-height:1.9">' + d.html + '</div>' +
+        (it.stressMarked ? '<p class="small"><span class="stress">' + esc(it.stressMarked) + '</span></p>' : '') + '</div>' : '');
   }
   function bodyShadow(it, week) {
     const link = (week.audioLinks && week.audioLinks[0]) || null;
@@ -638,19 +726,25 @@
     mem.trState[it.id] = st;
     const pairs = it.pairs || [];
     const p = pairs[st.i];
-    if (!p) return '<p>Hết các câu. Bấm "Xong" để lưu.</p>';
-    return '<div class="small muted">Chunk: <strong>' + esc(it.chunk) + '</strong> · ' + (st.i + 1) + '/' + pairs.length + '</div>' +
-      '<div class="item-title" style="margin-top:8px">Tiếng Việt</div><div class="vi-prompt">' + esc(p.vi) + '</div>' +
-      '<p class="small muted">Tip: ' + esc(it.tip || '') + '</p>' +
-      '<p class="small">Nói to câu tiếng Anh trước, rồi mới lật đáp án.</p>' +
-      (!st.revealed ? '<button class="btn block" data-act="tr-reveal">Lật đáp án</button>' :
-        '<div class="card green" style="margin-top:10px"><div class="answer">' + esc(p.en) + '</div>' +
-        '<div class="row tight" style="margin-top:8px"><button class="btn ghost small" data-act="speak" data-text="' + esc(p.en) + '">🔊 Nghe</button>' +
-        '<button class="btn ghost small" data-act="star" data-text="' + esc(p.en) + '">⭐ Câu hay nhất</button>' +
-        '<button class="btn ghost small" data-act="prompt-chamcau" data-vi="' + esc(p.vi) + '" data-chunk="' + esc(it.chunk) + '" data-id="' + esc(it.id) + '">Tạo prompt chấm</button></div>' +
-        '<p class="small" style="margin-top:8px"><strong>Gợi ý:</strong> chú ý cách dùng ' + esc(it.chunk) + ' trong ngữ cảnh này.</p></div>' +
-        '<div class="row" style="margin-top:10px"><button class="btn ghost" data-act="tr-prev">‹ Câu trước</button><button class="btn" data-act="tr-next">Câu tiếp ›</button></div>') +
-      '<div class="row tight" style="margin-top:10px"><button class="btn ghost small" data-act="tr-prev">‹</button><button class="btn ghost small" data-act="tr-next">›</button></div>';
+    if (!p) return '<p>✓</p>';
+    const key = it.id + ':' + st.i;
+    const said = mem.said[key];
+    const score = said ? keywordScore(p.en, said) : null;
+    let html = '<div class="small muted">' + (st.i + 1) + '/' + pairs.length + ' · ' + esc(it.chunk) + '</div>' +
+      '<div class="vi-prompt">' + esc(p.vi) + '</div>';
+    if (!st.revealed) {
+      html += '<div class="row"><button class="btn ghost" data-act="tr-mic" data-id="' + esc(it.id) + '" data-i="' + st.i + '">🎙 Nói</button></div>' +
+        '<div class="row-add" style="margin-top:8px"><input type="text" id="tr-typed" placeholder="Gõ…" value="' + esc(said || '') + '">' +
+        '<button class="btn small" data-act="tr-check" data-id="' + esc(it.id) + '" data-i="' + st.i + '">✓</button></div>';
+      if (said) html += '<p class="small">' + esc(said) + ' · <strong>' + score + '%</strong></p>';
+      html += '<button class="btn block" data-act="tr-reveal" style="margin-top:10px">Xem đáp án</button>';
+    } else {
+      html += '<div class="card green"><div class="answer">' + esc(p.en) + '</div>' +
+        '<div class="row tight" style="margin-top:8px"><button class="btn ghost small" data-act="speak" data-text="' + esc(p.en) + '">🔊</button>' +
+        '<button class="btn ghost small" data-act="star" data-text="' + esc(p.en) + '">⭐</button></div></div>' +
+        '<div class="row" style="margin-top:10px"><button class="btn ghost" data-act="tr-prev">‹</button><button class="btn" data-act="tr-next">›</button></div>';
+    }
+    return html;
   }
   function bodyGrammar(it, quizOnly) {
     let html = '';
@@ -685,11 +779,13 @@
     const isRec = mem.rec && mem.rec.id === it.id;
     const recs = progress.recs.filter(r => r.itemId === it.id);
     const last = recs[recs.length - 1];
-    return '<h3>' + (it.week0 ? 'Giọng nói Tuần 0' : 'Ghi âm') + '</h3><p>' + esc(it.prompt) + '</p>' +
+    const said = isRec ? (mem.recText || '') : ((last && last.text) || '');
+    return '<h3>' + (it.week0 ? 'Giọng Tuần 0' : 'Ghi âm') + '</h3><p>' + esc(it.prompt) + '</p>' +
       '<div class="timer" id="rec-timer">' + fmtTime(it.seconds) + '</div>' +
-      (isRec ? '<button class="btn block big" data-act="rec-stop" style="background:var(--bad);color:#fff">■ Dừng</button>' :
-        '<button class="btn block big" data-act="rec-start" data-id="' + esc(it.id) + '" data-seconds="' + it.seconds + '" data-kind="' + (it.week0 ? 'week0' : 'ex') + '">● Ghi âm</button>') +
-      (last ? '<div style="margin-top:12px"><div class="item-title">Bản ghi gần nhất</div><audio controls data-rec-key="' + esc(last.key) + '"></audio></div>' : '') +
+      (isRec ? '<button class="btn big block" data-act="rec-stop" style="background:var(--bad);color:#fff">■</button>' :
+        '<button class="btn big block" data-act="rec-start" data-id="' + esc(it.id) + '" data-seconds="' + it.seconds + '" data-kind="' + (it.week0 ? 'week0' : 'ex') + '">●</button>') +
+      '<p id="rec-said" class="said">' + esc(said) + '</p>' +
+      (last ? '<audio controls data-rec-key="' + esc(last.key) + '"></audio>' : '') +
       selfScoreHtml(it);
   }
   function selfScoreHtml(it) {
@@ -940,6 +1036,9 @@
       case 'dict-play': { const f = findItem(id); if (f) speak(f.item.audioText, false); return; }
       case 'dict-slow': { const f = findItem(id); if (f) speak(f.item.audioText, true); return; }
       case 'dict-check': return dictCheck(id);
+      case 'dict-mic': return dictMic(id);
+      case 'tr-mic': return trMic(id, Number(el.dataset.i));
+      case 'tr-check': return trCheck(id, Number(el.dataset.i));
       case 'tr-reveal': { const st = mem.trState[currentItemId()] || {}; return setRevealed(true); }
       case 'tr-next': return trMove(1);
       case 'tr-prev': return trMove(-1);

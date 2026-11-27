@@ -1,5 +1,5 @@
 // Service worker: tài nguyên tĩnh cache-first (có đổi phiên bản), lessons.json network-first, fallback cache.
-const VERSION = 'v1.0.3';
+const VERSION = 'v1.0.5';
 const STATIC_CACHE = 'san-tap-static-' + VERSION;
 const DATA_CACHE = 'san-tap-data-' + VERSION;
 const STATIC_ASSETS = [
@@ -33,6 +33,7 @@ self.addEventListener('fetch', event => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return; // font Google: để trình duyệt tự xử lý
+  if (url.pathname.includes('/audio/')) return; // file âm thanh: luôn tải trực tiếp (Safari cần yêu cầu Range)
 
   if (url.pathname.endsWith('/lessons.json')) {
     // network-first, fallback cache
