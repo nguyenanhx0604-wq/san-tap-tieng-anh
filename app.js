@@ -11,6 +11,8 @@
   const DOW = ['', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
   const DOW_LABEL = { listening: 'Nghe', grammar: 'Ngữ pháp & họ từ', chunks: 'Chunk & phát âm', listening2: 'Nghe lần 2', interview: 'Phỏng vấn & viết', roleplay: 'Đóng vai', kid_review: 'Với con & tổng kết' };
   const TYPE_LABEL = { dictation: 'Nghe · dictation', shadow: 'Shadowing', translationSet: 'Việt → Anh', grammar: 'Ngữ pháp', wordFamily: 'Họ từ', quiz: 'Hiểu bài nghe', pron: 'Phát âm', recording: 'Ghi âm', freeTalk: 'Free talk 2 phút', write: 'Viết', roleplay: 'Đóng vai', kid: 'Với con', wordcheck: 'Kiểm tra từ' };
+  const ITEM_ICON = { dictation: '🎧', shadow: '🗣', translationSet: '🔁', grammar: '📘', wordFamily: '🧩', quiz: '❓', pron: '🔊', recording: '🎙', freeTalk: '⏱', write: '✍️', roleplay: '🎭', kid: '👨‍👦', wordcheck: '✅' };
+  const DOW_ICON = { listening: '🎧', grammar: '📘', chunks: '🔁', listening2: '🎧', interview: '🎙', roleplay: '🎭', kid_review: '👨‍👦' };
   const DEFAULT_SETTINGS = { startDate: '2026-11-30', voiceName: '', voiceLang: 'en-US', rate: 0.9, slowRate: 0.7, theme: 'auto', sound: true };
   const DEFAULT_PROGRESS = { items: {}, days: {}, cards: {}, errors: [], wantSay: [], scores: [], selfScores: {}, dict: [], recs: [], freeze: {}, kidSpoken: {}, newToday: { date: '', count: 0 }, stars: {}, drafts: {}, w0: {} };
   const WORK_WORDS_WEEK0 = ['transaction', 'dispute', 'refund', 'chargeback', 'settlement', 'reconciliation', 'merchant', 'wallet', 'bank transfer', 'fraud', 'KYC', 'SLA', 'incident', 'success rate', 'account', 'balance', 'fee', 'invoice', 'budget', 'target', 'dashboard', 'report', 'deadline', 'priority', 'workflow', 'process', 'system', 'data', 'analysis', 'risk', 'compliance', 'feedback', 'solution', 'customer', 'complaint', 'issue', 'approve', 'review', 'confirm', 'follow up', 'deliver', 'improve', 'manager', 'colleague', 'department', 'project', 'meeting', 'agenda', 'update'];
@@ -219,6 +221,14 @@
   // ---------- Đọc, nghe, so khớp ----------
   function loadVoices() { try { voices = (window.speechSynthesis && speechSynthesis.getVoices()) || []; } catch (e) { voices = []; } }
   if (window.speechSynthesis) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+  // iOS chỉ cho phát giọng đọc sau một lần chạm; mở khoá ngay ở lần chạm đầu tiên
+  let speechUnlocked = false;
+  function unlockSpeech() {
+    if (speechUnlocked || !window.speechSynthesis) return;
+    speechUnlocked = true;
+    try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e) { /* bỏ qua */ }
+  }
+  document.addEventListener('pointerdown', unlockSpeech, { once: true, capture: true });
   function speak(text, slow) {
     if (!window.speechSynthesis) { toast('Trình duyệt này không đọc được văn bản'); return; }
     speechSynthesis.cancel();
@@ -227,7 +237,10 @@
     const v = voices.find(x => x.name === settings.voiceName) || voices.find(x => x.lang === u.lang) || voices.find(x => x.lang && x.lang.startsWith('en'));
     if (v) u.voice = v;
     u.rate = slow ? settings.slowRate : settings.rate;
-    speechSynthesis.speak(u);
+    u.onerror = e => { if (e.error !== 'interrupted' && e.error !== 'canceled') toast('Không phát được giọng đọc: ' + e.error); };
+    // iOS yêu cầu lệnh phát nằm trong cùng thao tác chạm: phát ngay, không đặt setTimeout
+    try { speechSynthesis.resume(); speechSynthesis.speak(u); }
+    catch (e) { toast('Không phát được giọng đọc trên máy này'); }
   }
   function normWords(s) {
     return String(s).toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter(Boolean);
@@ -468,76 +481,62 @@
     const ds = dayState(t);
     const due = dueCards(t).length;
     const st = streakInfo(t);
-    const greet = (() => { const h = new Date().getHours(); return h < 11 ? 'Chào buổi sáng' : h < 18 ? 'Chào buổi chiều' : 'Chào buổi tối'; })();
-    const dateLabel = parseYmd(t).toLocaleDateString('vi-VN', { weekday: 'long', day: 'numeric', month: 'numeric' });
     if (plan.beforeStart) {
-      return '<section class="card hero"><div class="item-title">' + esc(greet) + '</div><h1>Chưa đến ngày bắt đầu</h1>' +
-        '<p>Lịch bắt đầu ngày ' + esc(settings.startDate) + '. Trong lúc chờ, làm Tuần 0 (2–3 ngày) để mình biết bạn đang ở đâu.</p>' +
-        '<a class="btn ghost block" href="#/learn?week=0">Mở Tuần 0</a></section>';
+      return '<section class="hero-card center"><div class="big-emoji">🌱</div><h1>Bắt đầu nào</h1>' +
+        '<a class="btn big block" href="#/learn?week=0">Làm Tuần 0</a></section>';
     }
     if (plan.noContent) {
-      return '<section class="card"><div class="item-title">' + esc(dateLabel) + '</div><h1>Tuần ' + plan.calWeek + ' đang chờ nội dung</h1>' +
-        '<p>Claude soạn bài tuần ' + plan.calWeek + ' hằng tuần. Bạn vẫn có thể ôn thẻ đến hạn.</p>' +
-        '<a class="btn block" href="#/review">Đi ôn thẻ</a></section>';
+      return '<section class="hero-card center"><div class="big-emoji">⏳</div><h1>Sắp có bài mới</h1>' +
+        '<a class="btn big block" href="#/review">Ôn thẻ</a></section>';
     }
-    const showCarry = plan.carried ? '<p class="small muted">Có bài còn dở từ ngày trước: mình học bài đó trước nhé.</p>' : '';
-    const comeback = plan.comeback ? '<div class="card green"><h3>Quay lại là đã thắng một nửa</h3><p>Hôm nay chỉ cần 30 phút ôn tập. Có ' + plan.pending + ' ngày bài chưa học: không sao, mình học dần, không cần học bù gấp.</p></div>' : '';
     const busy = !!ds.busy;
     const reviewDone = !!ds.review, speakDone = !!ds.speak;
     const planned = plan.planned;
-    const dayOk = planned ? dayDone(planned.day) : false;
+    const showDay = !!planned && !busy && !plan.comeback;
+    const dayOk = showDay ? dayDone(planned.day) : true;
     const itemsDone = planned ? planned.day.items.filter(it => progress.items[it.id] && progress.items[it.id].done).length : 0;
     const itemsTotal = planned ? planned.day.items.length : 0;
-    const showDay = !!planned && !busy && !plan.comeback;
 
-    let hero;
-    if (!reviewDone) hero = { label: due ? 'Bắt đầu ôn ' + due + ' thẻ' : 'Không có thẻ đến hạn · đánh dấu ôn xong', href: due ? '#/review?session=1' : null, act: due ? null : 'review-none' };
-    else if (showDay && !dayOk) { const first = planned.day.items.find(it => !(progress.items[it.id] && progress.items[it.id].done)); hero = { label: 'Học tiếp: ' + (first ? (TYPE_LABEL[first.type] || first.type) : ''), href: '#/learn?week=' + planned.week + '&day=' + planned.dow + (first ? '&item=' + first.id : '') }; }
-    else if (!speakDone) hero = { label: 'Nói một câu hôm nay', href: '#/kid' };
-    else hero = { label: 'Hôm nay xong rồi 🎉', href: null };
+    let action;
+    if (!reviewDone) action = due ? { label: 'Ôn ' + due + ' thẻ', href: '#/review?session=1' } : { label: 'Xong ôn', act: 'review-none' };
+    else if (showDay && !dayOk) {
+      const first = planned.day.items.find(it => !(progress.items[it.id] && progress.items[it.id].done));
+      action = { label: 'Học tiếp', href: '#/learn?week=' + planned.week + '&day=' + planned.dow + (first ? '&item=' + first.id : '') };
+    }
+    else if (!speakDone) action = { label: 'Nói với con', href: '#/kid' };
+    else action = { label: 'Xong hôm nay 🎉', act: 'noop' };
 
-    const pct = Math.round(([reviewDone, speakDone, showDay ? dayOk : true].filter(Boolean).length / 3) * 100);
-    const dash = 2 * Math.PI * 58;
-    const ring = '<svg class="progress-ring" viewBox="0 0 150 150" aria-hidden="true"><circle class="ring-bg" cx="75" cy="75" r="58" fill="none" stroke-width="14"/><circle class="ring-fg" cx="75" cy="75" r="58" fill="none" stroke-width="14" stroke-linecap="round" transform="rotate(-90 75 75)" stroke-dasharray="' + (dash * pct / 100).toFixed(1) + ' ' + dash.toFixed(1) + '"/><text x="75" y="84" text-anchor="middle" font-size="28" font-family="Fraunces, Georgia, serif" fill="currentColor">' + pct + '%</text></svg>';
+    const steps = [
+      { icon: '🔁', ok: reviewDone, text: due ? String(due) : '✓', href: '#/review' },
+      { icon: '📘', ok: dayOk, text: showDay ? itemsDone + '/' + itemsTotal : '–', href: planned ? '#/learn?week=' + planned.week + '&day=' + planned.dow : '#/learn' },
+      { icon: '🗣', ok: speakDone, text: speakDone ? '✓' : '', href: '#/kid' }
+    ];
+    const stepsHtml = '<div class="steps3">' + steps.map(s =>
+      '<a class="step3 ' + (s.ok ? 'done' : '') + '" href="' + s.href + '"><span class="s-ico">' + s.icon + '</span><span class="s-txt">' + esc(s.text) + '</span></a>').join('') + '</div>';
 
-    const steps = '<div class="steps">' +
-      stepHtml('Ôn', reviewDone, due ? due + ' thẻ đến hạn' : 'không có thẻ') +
-      (showDay ? stepHtml('Chuyên đề', dayOk, itemsDone + '/' + itemsTotal + ' bài', !dayOk) : stepHtml('30 phút', true, busy ? 'ngày bận' : 'chỉ ôn')) +
-      stepHtml('Nói', speakDone, speakDone ? 'đã nói' : 'một câu') +
-      '</div>';
+    const week = planned ? planned.week : plan.calWeek;
+    const dow = planned ? planned.dow : plan.calDow;
+    const focus = planned ? (DOW_ICON[planned.day.dayFocus] || '📘') : '📘';
+    const actionBtn = action.href
+      ? '<a class="btn big block" href="' + action.href + '">' + esc(action.label) + '</a>'
+      : '<button class="btn big block" data-act="' + action.act + '">' + esc(action.label) + '</button>';
+    const comeback = plan.comeback ? '<p class="muted center">Quay lại nào! 30 phút ôn là đủ.</p>' : '';
+    const carry = (() => {
+      const set = planned && planned.day.items.find(it => it.type === 'translationSet');
+      if (!set || !set.pairs.length) return '';
+      const p = set.pairs[Number(t.replace(/-/g, '')) % set.pairs.length];
+      return '<div class="card carry"><div><div class="carry-en">' + esc(p.en) + '</div><div class="muted small">' + esc(p.vi) + '</div></div>' +
+        '<button class="icon-btn" data-act="speak" data-text="' + esc(p.en) + '" aria-label="Nghe">🔊</button></div>';
+    })();
+    const win = (reviewDone && speakDone && dayOk) ? '<div class="card win">🎉 ' + (progress.recs.filter(r => r.date === t).length + (progress.kidSpoken[t] || 0)) + ' lần nói hôm nay</div>' : '';
 
-    const topWord = (planned && planned.day.items.find(it => it.type === 'translationSet')) || null;
-    const carry = topWord ? (topWord.pairs[(Number(t.replace(/-/g, '')) % topWord.pairs.length)]) : null;
-    const carryCard = carry ? '<div class="card"><div class="item-title">1 câu mang theo hôm nay</div><div class="kid-sentence">' + esc(carry.en) + '</div><div class="kid-vi small">' + esc(carry.vi) + '</div><div class="row tight"><button class="btn ghost small" data-act="speak" data-text="' + esc(carry.en) + '">🔊 Nghe</button></div></div>' : '';
-
-    const star = progress.stars[t];
-    const winCard = (reviewDone && speakDone && (!showDay || dayOk)) ? winCardHtml(t, star) : '';
-
-    return '<section class="card hero"><div class="item-title">' + esc(greet) + ' · ' + esc(dateLabel) + '</div>' +
-      '<h1 style="color:inherit">Tuần ' + (planned ? planned.week : plan.calWeek) + ' · ' + esc(planned ? DOW[planned.dow] + ' · ' + (DOW_LABEL[planned.day.dayFocus] || '') : DOW[plan.calDow]) + '</h1>' +
-      showCarry + comeback +
-      '<div class="row" style="justify-content:center">' + ring + '</div>' + steps +
-      (hero.href ? '<a class="btn big block" href="' + hero.href + '" style="background:var(--surface);color:var(--ink)">' + esc(hero.label) + '</a>' : '<button class="btn big block" data-act="' + (hero.act || 'noop') + '" style="background:var(--surface);color:var(--ink)">' + esc(hero.label) + '</button>') +
-      '</section>' +
-      '<section class="card"><div class="row"><div><div class="item-title">Streak</div><div style="font-family:var(--font-display);font-size:2rem;font-weight:700">' + st.streak + ' ngày</div><div class="small muted">' + (st.freezeLeft ? 'Còn 1 lần đóng băng tuần này' : 'Đã dùng đóng băng tuần này') + '</div></div>' +
-      '<div style="text-align:right"><button class="btn ghost small" data-act="busy">' + (busy ? 'Bỏ chế độ ngày bận' : '⏱ Hôm nay bận (10 phút)') + '</button></div></div>' +
-      '<p class="small muted" style="margin-top:10px">Streak tính khi hoàn thành phần ôn thẻ đến hạn và ít nhất 1 lần nói hoặc ghi âm.</p></section>' +
-      carryCard + winCard;
-  }
-  function stepHtml(label, done, detail, now) {
-    return '<div class="step ' + (done ? 'done' : now ? 'now' : '') + '"><span class="tick">' + (done ? '✓' : '○') + '</span>' + esc(label) + '<div class="small">' + esc(detail) + '</div></div>';
-  }
-  function winCardHtml(t, star) {
-    const dict = progress.dict.filter(x => x.date === t);
-    const avg = dict.length ? Math.round(dict.reduce((a, b) => a + b.pct, 0) / dict.length) : null;
-    const recs = progress.recs.filter(r => r.date === t).length;
-    const kid = progress.kidSpoken[t] || 0;
-    const praise = avg != null ? 'Hôm nay dictation đúng trung bình ' + avg + '%.' : 'Hôm nay bạn đã nói và ôn đều đặn.';
-    return '<section class="card green"><div class="item-title">Thẻ chiến thắng hôm nay</div>' +
-      '<div style="font-family:var(--font-display);font-size:1.8rem;font-weight:700">' + (recs + kid) + ' lần nói</div>' +
-      '<p>' + esc(praise) + '</p>' +
-      (star ? '<p><strong>Câu hay nhất:</strong> ' + esc(star) + ' <button class="btn ghost small" data-act="speak" data-text="' + esc(star) + '">🔊</button></p>' : '<p class="small muted">Bấm ⭐ trong bài Việt → Anh để chọn câu hay nhất hôm nay.</p>') +
-      '</section>';
+    return '<section class="hero-card">' +
+      '<div class="chip-row"><span class="chip">' + focus + ' Tuần ' + week + ' · ' + DOW[dow] + '</span>' +
+      '<span class="chip flame">🔥 ' + st.streak + '</span></div>' +
+      '<div class="ring-wrap">' + stepsHtml + '</div>' +
+      comeback + actionBtn +
+      '<button class="link-btn" data-act="busy">' + (busy ? '⏱ Tắt chế độ bận' : '⏱ Hôm nay bận') + '</button>' +
+      '</section>' + carry + win;
   }
 
   // ---------- Học ----------
@@ -589,7 +588,12 @@
     const f = findItem(id);
     if (!f) return '<div class="card"><h2>Không tìm thấy bài</h2><a class="btn ghost" href="#/learn">Về danh sách</a></div>';
     const it = f.item;
-    const back = '<a href="#/learn?week=' + f.week.week + '&day=' + f.day.dow + '" class="small">← ' + (f.week.week === 0 ? 'Tuần 0' : 'Tuần ' + f.week.week) + ' · ' + DOW[f.day.dow] + '</a>';
+    const dayItems = f.day.items;
+    const idx = dayItems.findIndex(x => x.id === it.id);
+    const doneCount = dayItems.filter(x => progress.items[x.id] && progress.items[x.id].done).length;
+    const top = '<div class="item-top"><a class="back" href="#/learn?week=' + f.week.week + '&day=' + f.day.dow + '" aria-label="Quay lại">‹</a>' +
+      '<div class="bar-track"><div class="bar-fill" style="width:' + Math.round((idx + 1) / dayItems.length * 100) + '%"></div></div>' +
+      '<span class="count">' + doneCount + '/' + dayItems.length + '</span></div>';
     let body = '';
     switch (it.type) {
       case 'dictation': body = bodyDictation(it); break;
@@ -605,10 +609,11 @@
       case 'roleplay': body = bodyRoleplay(it, f.week); break;
       case 'kid': body = bodyKid(it); break;
       case 'wordcheck': body = bodyWordcheck(it); break;
-      default: body = '<p>Loại bài chưa hỗ trợ: ' + esc(it.type) + '</p>';
+      default: body = '<p>' + esc(it.type) + '</p>';
     }
-    const footer = '<button class="btn block" style="margin-top:16px" data-act="item-done" data-id="' + esc(it.id) + '">Xong, qua bài tiếp</button>';
-    return back + '<div class="item-title" style="margin-top:6px">' + esc(TYPE_LABEL[it.type] || it.type) + (it.level ? ' · ' + esc(it.level) : '') + '</div>' +
+    const icon = ITEM_ICON[it.type] || '•';
+    const footer = '<button class="btn big block continue" data-act="item-done" data-id="' + esc(it.id) + '">Tiếp tục</button>';
+    return top + '<div class="item-head"><span class="item-ico">' + icon + '</span><span class="item-name">' + esc(TYPE_LABEL[it.type] || it.type) + '</span></div>' +
       '<div class="card">' + body + '</div>' + footer;
   }
   function bodyDictation(it) {
@@ -761,31 +766,20 @@
     if (p.session) return viewCardSession();
     const t = todayKey();
     const due = dueCards(t);
-    const nt = newCardsToday();
-    const counts = [0, 0, 0, 0];
-    Object.values(progress.cards).forEach(c => { counts[c.stage] = (counts[c.stage] || 0) + 1; });
-    const sunday = dowOf(t) === 7;
-    let html = '<h2>Ôn</h2>';
-    html += '<div class="card hero"><div class="item-title">Thẻ đến hạn hôm nay</div><div style="font-family:var(--font-display);font-size:2.4rem;font-weight:700">' + due.length + '</div>' +
-      '<p class="small" style="opacity:.9">Thẻ mới hôm nay: ' + nt.count + '/' + NEW_LIMIT + (due.length > 40 ? ' · Nhiều thẻ đến hạn: mình sẽ ưu tiên thẻ Khó trước.' : '') + '</p>' +
-      (due.length ? '<a class="btn block big" href="#/review?session=1" style="background:var(--surface);color:var(--ink)">Bắt đầu ôn</a>' : '<button class="btn block" data-act="review-none" style="background:var(--surface);color:var(--ink)">Không có thẻ đến hạn · đánh dấu xong</button>') + '</div>';
-    html += '<div class="card"><div class="item-title">Tổng quan thẻ</div><p class="small">Khó: ' + counts[0] + ' · Tạm ổn (3 ngày): ' + counts[1] + ' · Lần 3 (7 ngày): ' + counts[2] + ' · Đã thuộc (21 ngày): ' + counts[3] + '</p></div>';
-
-    // Sổ câu tôi muốn nói
-    html += '<div class="card"><h3>Sổ "Câu tôi muốn nói"</h3><p class="small muted">Ghi câu tiếng Việt bạn bị bí ngoài đời. Mình sẽ biến nó thành bài học tuần sau.</p>' +
-      '<input type="text" id="want-vi" placeholder="Ví dụ: Chị ơi, bộ phận mình chốt báo cáo lúc mấy giờ?"><div class="row" style="margin-top:8px"><select id="want-tag"><option>Công việc</option><option>Con</option></select><button class="btn small" data-act="want-add">Thêm</button></div>' +
-      (progress.wantSay.length ? progress.wantSay.map(x => '<div class="list-item"><div><span class="pill">' + esc(x.tag) + '</span> ' + esc(x.vi) + (x.done ? ' ✓' : '') + '</div><div class="row tight"><button class="btn ghost small" data-act="want-prompt" data-id="' + esc(x.id) + '">Tạo thẻ</button><button class="btn ghost small" data-act="want-done" data-id="' + esc(x.id) + '">' + (x.done ? 'Bỏ' : 'Xong') + '</button></div></div>').join('') : '<p class="small muted">Chưa có câu nào.</p>') + '</div>';
-
-    // Sổ lỗi
-    const errs = progress.errors.slice().sort((a, b) => b.count - a.count);
-    html += '<div class="card"><h3>Sổ lỗi dịch cứng</h3>' + (sunday ? '<p class="hint">Hôm nay là Chủ nhật: ôn sổ lỗi 5 phút.</p>' : '<p class="small muted">Ôn vào Chủ nhật.</p>') +
-      '<input type="text" id="err-text" placeholder="Mình hay sai kiểu này: ví dụ “I am agree” → “I agree”"><div class="row" style="margin-top:8px"><button class="btn small" data-act="err-add">Thêm lỗi</button></div>' +
-      (errs.length ? errs.map(e => '<div class="list-item"><div>' + esc(e.text) + ' <span class="pill">×' + e.count + '</span></div><button class="btn ghost small" data-act="err-done" data-id="' + esc(e.id) + '">' + (e.reviewed ? 'Bỏ đánh dấu' : 'Đã nhớ') + '</button></div>') : '<p class="small muted">Chưa có lỗi nào.</p>') + '</div>';
-
-    // Nhập điểm AI
-    html += '<div class="card"><h3>Nhập điểm AI</h3><p class="small muted">Dán dòng SCORE mà AI trả về cuối bài chấm.</p>' +
-      '<textarea id="ai-text" placeholder="SCORE|w1d2_trans|grammar:4|natural:3|vocab:4|pron:NA|errors:thiếu s;dịch từng chữ"></textarea>' +
-      '<div class="row" style="margin-top:8px"><button class="btn small" data-act="ai-import">Nhập điểm</button></div></div>';
+    const errs = progress.errors.filter(e => !e.reviewed).sort((a, b) => b.count - a.count);
+    const want = progress.wantSay.filter(x => !x.done);
+    let html = '<div class="hero-card center"><div class="big-emoji">🔁</div><div class="big-num">' + due.length + '</div>' +
+      (due.length ? '<a class="btn big block" href="#/review?session=1">Bắt đầu</a>' : '<button class="btn big block" data-act="review-none">✓</button>') + '</div>';
+    html += '<details class="card"><summary>✏️ <span class="pill">' + want.length + '</span></summary>' +
+      '<div class="row-add"><input type="text" id="want-vi" placeholder="Tiếng Việt"><select id="want-tag"><option>Công việc</option><option>Con</option></select><button class="btn small" data-act="want-add">+</button></div>' +
+      want.map(x => '<div class="list-item"><span>' + esc(x.vi) + '</span><div class="row tight"><button class="icon-btn" data-act="want-prompt" data-id="' + esc(x.id) + '">🧩</button><button class="icon-btn" data-act="want-done" data-id="' + esc(x.id) + '">✓</button></div></div>').join('') +
+      '</details>';
+    html += '<details class="card"><summary>⚠️ <span class="pill">' + errs.length + '</span></summary>' +
+      '<div class="row-add"><input type="text" id="err-text" placeholder="Lỗi"><button class="btn small" data-act="err-add">+</button></div>' +
+      errs.map(e => '<div class="list-item"><span>' + esc(e.text) + ' ×' + e.count + '</span><button class="icon-btn" data-act="err-done" data-id="' + esc(e.id) + '">✓</button></div>').join('') +
+      '</details>';
+    html += '<details class="card"><summary>📊</summary>' +
+      '<textarea id="ai-text" placeholder="SCORE|…"></textarea><div class="row" style="margin-top:8px"><button class="btn small" data-act="ai-import">✓</button></div></details>';
     return html;
   }
   function viewCardSession() {
@@ -820,16 +814,19 @@
     const k = (LESSONS && LESSONS.kidKit) || {};
     const t = todayKey();
     const cnt = progress.kidSpoken[t] || 0;
-    let html = '<h2>Nói với con</h2><div class="card green"><p>Hôm nay đã nói với con: <strong>' + cnt + '</strong> lần</p><button class="btn block green" data-act="kid-spoken" data-id="kid-counter">+1 Đã nói với con</button></div>';
-    html += '<div class="card"><h3>15 khung câu</h3><div>' + (k.frames || []).map(f => '<button class="pill" style="border:0;min-height:40px;font-size:1rem;margin:4px" data-act="speak" data-text="' + esc(f.en.replace(/___/g, 'something')) + '">' + esc(f.en) + '</button>').join('') + '</div></div>';
-    const slots = [['morning', 'Thức dậy · đánh răng · ăn sáng'], ['day', 'Ra khỏi nhà · chơi'], ['evening', 'Dọn dẹp · tắm · ăn tối'], ['bedtime', 'Đi ngủ · dỗ khi bé khóc']];
-    for (const [key, label] of slots) {
+    let html = '<div class="hero-card center"><div class="big-emoji">👨‍👦</div><div class="big-num">' + cnt + '</div>' +
+      '<button class="btn big block" data-act="kid-spoken" data-id="kid-counter">+1</button></div>';
+    html += '<div class="card"><div class="chips">' + (k.frames || []).map(f => '<button class="chip-btn" data-act="speak" data-text="' + esc(f.en.replace(/___/g, 'something')) + '">' + esc(f.en) + '</button>').join('') + '</div></div>';
+    const slots = [['morning', '🌅'], ['day', '🏠'], ['evening', '🍚'], ['bedtime', '🌙']];
+    for (const [key, ico] of slots) {
       const arr = (k.phrasesBySlot || {})[key] || [];
-      html += '<div class="card"><h3>' + esc(label) + '</h3>' + arr.map(s => '<div class="list-item"><div><div class="kid-sentence">' + esc(s.en) + '</div><div class="kid-vi small">' + esc(s.vi) + ' · bé đáp: ' + esc(s.reply) + '</div></div><button class="btn ghost small" data-act="speak" data-text="' + esc(s.en) + '">🔊</button></div>').join('') + '</div>';
+      html += '<div class="card"><div class="item-head"><span class="item-ico">' + ico + '</span></div>' +
+        arr.map(s => '<div class="list-item"><span class="kid-sentence">' + esc(s.en) + '</span><button class="icon-btn" data-act="speak" data-text="' + esc(s.en) + '">🔊</button></div>').join('') + '</div>';
     }
-    html += '<div class="card"><h3>Từ cốt lõi</h3>' + groupWords(k.coreWords || []) + '</div>';
-    html += '<div class="card"><h3>Trò chơi không màn hình</h3>' + (k.games || []).map(g => '<div class="list-item" style="display:block"><strong>' + esc(g.name) + '</strong><p class="small muted">' + esc(g.rules) + '</p>' + (g.sentences || []).map(s => '<button class="pill" style="border:0;min-height:40px;font-size:1rem;margin:4px" data-act="speak" data-text="' + esc(s) + '">' + esc(s) + '</button>').join('') + '</div>').join('') + '</div>';
-    html += '<div class="card"><h3>Kiểm tra câu với con</h3><p class="small muted">Câu bạn định nói, để AI xem có tự nhiên không.</p><input type="text" id="kid-sent" placeholder="Ví dụ: Time to sleep now, son."><div class="row" style="margin-top:8px"><button class="btn ghost small" data-act="prompt-kid">Tạo prompt kiểm tra</button></div></div>';
+    html += '<div class="card">' + groupWords(k.coreWords || []) + '</div>';
+    html += '<div class="card"><div class="item-head"><span class="item-ico">🎮</span></div>' +
+      (k.games || []).map(g => '<div class="chips">' + (g.sentences || []).map(s => '<button class="chip-btn" data-act="speak" data-text="' + esc(s) + '">' + esc(s) + '</button>').join('') + '</div>').join('') + '</div>';
+    html += '<div class="card"><div class="row-add"><input type="text" id="kid-sent" placeholder="Câu với con"><button class="btn small" data-act="prompt-kid">✓</button></div></div>';
     return html;
   }
   function groupWords(words) {
@@ -842,61 +839,36 @@
   function viewProgress() {
     const t = todayKey();
     const st = streakInfo(t);
-    const weeks = weeksAll();
-    const seq = contentSeq();
-    let html = '<h2>Tiến bộ</h2>';
-    html += '<div class="card"><div class="row"><div><div class="item-title">Streak</div><div style="font-family:var(--font-display);font-size:2.2rem;font-weight:700">' + st.streak + '</div></div><div class="small muted">' + (st.freezeLeft ? '1 lần đóng băng còn dùng được tuần này' : 'Đã dùng đóng băng tuần này') + '</div></div></div>';
-
-    // Hành trình 24 tuần
     const cur = currentWeekLabel();
-    html += '<div class="card"><h3>Hành trình 24 tuần</h3><div class="journey">' + Array.from({ length: 24 }, (_, i) => {
-      const n = i + 1; const w = getWeek(n);
-      const passed = w && weekDone(w);
-      const now = n === cur;
-      return '<a class="stop ' + (passed ? 'passed' : '') + ' ' + (now ? 'now' : '') + '" href="#/learn?week=' + n + '" style="text-decoration:none;color:inherit"><b>' + n + '</b>' + (w ? '' : '·') + '</a>';
-    }).join('') + '</div><p class="small muted">Chặng đã qua được tô cam. Chặng hiện tại có viền xanh.</p></div>';
-
-    // Dictation theo tuần
     const byWeek = {};
     progress.dict.forEach(x => { (byWeek[x.week] = byWeek[x.week] || []).push(x.pct); });
     const weekKeys = Object.keys(byWeek).map(Number).sort((a, b) => a - b);
-    html += '<div class="card"><h3>Dictation đúng (% trung bình)</h3>';
-    if (!weekKeys.length) html += '<p class="small muted">Chưa có dữ liệu. Làm bài nghe để thấy biểu đồ này.</p>';
-    else html += '<div class="bars" style="padding-bottom:26px">' + weekKeys.map(w => { const avg = Math.round(byWeek[w].reduce((a, b) => a + b, 0) / byWeek[w].length); return '<div class="bar" style="height:' + Math.max(4, avg) + '%"><em>' + avg + '%</em><span>' + (w === 0 ? 'T0' : 'T' + w) + '</span></div>'; }).join('') + '</div>';
-    html += '</div>';
-
-    // Điểm AI
     const sc = progress.scores;
-    const avg = k => { const vals = sc.map(s => s[k]).filter(v => v != null); return vals.length ? (vals.reduce((a, b) => a + b, 0) / vals.length) : null; };
-    const dims = [['grammar', 'Ngữ pháp'], ['natural', 'Tự nhiên'], ['vocab', 'Từ vựng'], ['pron', 'Phát âm']];
-    html += '<div class="card"><h3>Điểm AI chấm (1–5)</h3>';
-    if (!sc.length) html += '<p class="small muted">Chưa có điểm. Dán dòng SCORE ở mục Ôn để thấy điểm.</p>';
-    else html += '<div class="bars-3">' + dims.map(([k, l]) => { const a = avg(k); return '<div class="bar3"><span>' + l + '</span><div class="track"><div class="fill" style="width:' + (a ? a / 5 * 100 : 0) + '%"></div></div><span>' + (a ? a.toFixed(1) : '–') + '</span></div>'; }).join('') + '</div>';
-    html += '</div>';
-
-    // Bản ghi âm
-    html += '<div class="card"><h3>Nhật ký giọng nói</h3>';
+    const avg = k => { const vals = sc.map(s => s[k]).filter(v => v != null); return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null; };
+    const dims = [['grammar', '📘'], ['natural', '💬'], ['vocab', '🔤'], ['pron', '🔊']];
     const recs = progress.recs.slice().reverse();
-    if (!recs.length) html += '<p class="small muted">Chưa có bản ghi nào. Giọng Tuần 0 sẽ là mốc để so sánh.</p>';
-    else {
-      html += '<button class="btn ghost small block" data-act="compare" style="margin-bottom:8px">So với Tuần 0: phát 2 bản</button>';
-      html += recs.slice(0, 20).map(r => '<div class="list-item" style="display:block"><div class="small muted">' + esc(r.date) + ' · ' + esc(r.kind === 'week0' ? 'Tuần 0' : 'Bài ' + (findItem(r.itemId) ? TYPE_LABEL[findItem(r.itemId).item.type] : '')) + ' · ' + r.seconds + 's</div><audio controls data-rec-key="' + esc(r.key) + '"></audio></div>').join('');
-    }
-    html += '</div>';
-
-    // Lỗi hay gặp
     const errs = progress.errors.filter(e => !e.reviewed).sort((a, b) => b.count - a.count).slice(0, 5);
-    html += '<div class="card"><h3>Lỗi đang còn</h3>' + (errs.length ? errs.map(e => '<div class="list-item"><span>' + esc(e.text) + '</span><span class="pill">×' + e.count + '</span></div>').join('') : '<p class="small muted">Chưa có lỗi nào được ghi nhận.</p>') + '</div>';
-
-    // Thư tuần
     const wk = getWeek(cur);
-    html += '<div class="card green"><div class="item-title">Thư tuần từ Claude</div><p>' + esc((wk && wk.weeklyLetter) || 'Chưa có thư tuần. Sau khi bạn xuất báo cáo tuần và Claude trả lời, nội dung sẽ hiện ở đây.') + '</p></div>';
-
-    // Báo cáo tuần
-    html += '<div class="card"><h3>Báo cáo tuần</h3><p class="small muted">Xuất tóm tắt để dán sang app Claude: tiến bộ, lỗi, câu muốn nói và điểm.</p>' +
-      '<button class="btn block" data-act="report-make">Tạo báo cáo tuần</button>' +
-      '<div id="report-out"></div></div>';
-    if (seq.length === 0 && !weeks.length) html += '';
+    let html = '<div class="hero-card center"><div class="big-emoji">🔥</div><div class="big-num">' + st.streak + '</div></div>';
+    html += '<div class="card"><div class="journey">' + Array.from({ length: 24 }, (_, i) => {
+      const n = i + 1; const w = getWeek(n); const passed = w && weekDone(w); const now = n === cur;
+      return '<a class="stop ' + (passed ? 'passed' : '') + ' ' + (now ? 'now' : '') + '" href="#/learn?week=' + n + '"><b>' + n + '</b></a>';
+    }).join('') + '</div></div>';
+    html += '<div class="card"><div class="item-head"><span class="item-ico">🎧</span></div>';
+    if (!weekKeys.length) html += '<p class="muted center">—</p>';
+    else html += '<div class="bars">' + weekKeys.map(w => { const a = Math.round(byWeek[w].reduce((x, y) => x + y, 0) / byWeek[w].length); return '<div class="bar" style="height:' + Math.max(4, a) + '%"><em>' + a + '%</em><span>' + (w === 0 ? 'T0' : 'T' + w) + '</span></div>'; }).join('') + '</div>';
+    html += '</div>';
+    html += '<div class="card"><div class="item-head"><span class="item-ico">🗣</span></div>';
+    if (!sc.length) html += '<p class="muted center">—</p>';
+    else html += '<div class="bars-3">' + dims.map(([k, ico]) => { const a = avg(k); return '<div class="bar3"><span>' + ico + '</span><div class="track"><div class="fill" style="width:' + (a ? a / 5 * 100 : 0) + '%"></div></div><span>' + (a ? a.toFixed(1) : '–') + '</span></div>'; }).join('') + '</div>';
+    html += '</div>';
+    html += '<div class="card"><div class="item-head"><span class="item-ico">🎙</span></div>';
+    if (!recs.length) html += '<p class="muted center">—</p>';
+    else html += '<button class="btn ghost small block" data-act="compare">🆚 T0</button>' + recs.slice(0, 10).map(r => '<div class="list-item"><span class="small muted">' + esc(r.date) + '</span><audio controls data-rec-key="' + esc(r.key) + '"></audio></div>').join('');
+    html += '</div>';
+    html += '<div class="card"><div class="item-head"><span class="item-ico">⚠️</span></div>' + (errs.length ? errs.map(e => '<div class="list-item"><span>' + esc(e.text) + '</span><span class="pill">×' + e.count + '</span></div>').join('') : '<p class="muted center">—</p>') + '</div>';
+    html += '<div class="card green"><div class="item-head"><span class="item-ico">💌</span></div><p>' + esc((wk && wk.weeklyLetter) || '—') + '</p></div>';
+    html += '<div class="card"><button class="btn block" data-act="report-make">📤</button><div id="report-out"></div></div>';
     return html;
   }
   function buildReport() {
@@ -926,24 +898,20 @@
   // ---------- Cài đặt ----------
   function viewSettings() {
     const vs = voices.filter(v => v.lang && v.lang.startsWith('en'));
-    return '<a href="#/today" class="small">← Hôm nay</a><h2>Cài đặt</h2>' +
-      '<div class="card"><h3>Lịch</h3><label class="small">Ngày bắt đầu (thứ Hai)</label><input type="date" id="s-start" value="' + esc(settings.startDate) + '"></div>' +
-      '<div class="card"><h3>Giọng đọc</h3><label class="small">Ngôn ngữ</label><select id="s-lang"><option value="en-US"' + (settings.voiceLang === 'en-US' ? ' selected' : '') + '>English (US)</option><option value="en-GB"' + (settings.voiceLang === 'en-GB' ? ' selected' : '') + '>English (UK)</option></select>' +
-      '<label class="small" style="display:block;margin-top:8px">Giọng</label><select id="s-voice"><option value="">Tự động</option>' + vs.map(v => '<option value="' + esc(v.name) + '"' + (settings.voiceName === v.name ? ' selected' : '') + '>' + esc(v.name + ' (' + v.lang + ')') + '</option>').join('') + '</select>' +
-      '<p class="small muted">Muốn giọng tự nhiên hơn: vào Cài đặt iPhone → Trợ năng → Nội dung nói → Giọng nói → tải giọng Enhanced/Premium (tiếng Anh).</p>' +
-      '<label class="small">Tốc độ bình thường: <span id="s-rate-v">' + settings.rate + '</span></label><input type="range" id="s-rate" min="0.5" max="1.1" step="0.05" value="' + settings.rate + '" oninput="document.getElementById(\'s-rate-v\').textContent=this.value">' +
-      '<label class="small">Tốc độ chậm: <span id="s-slow-v">' + settings.slowRate + '</span></label><input type="range" id="s-slow" min="0.4" max="0.9" step="0.05" value="' + settings.slowRate + '" oninput="document.getElementById(\'s-slow-v\').textContent=this.value">' +
-      '<div class="row" style="margin-top:10px"><button class="btn" data-act="speak" data-text="Good morning. Nice to meet you.">Thử giọng</button></div></div>' +
-      '<div class="card"><h3>Giao diện</h3><div class="row"><button class="btn ghost small" data-act="theme" data-v="auto">Tự động</button><button class="btn ghost small" data-act="theme" data-v="light">Sáng</button><button class="btn ghost small" data-act="theme" data-v="dark">Tối</button></div>' +
-      '<label class="small" style="display:block;margin-top:8px"><input type="checkbox" id="s-sound" ' + (settings.sound ? 'checked' : '') + '> Âm thanh phản hồi nhẹ</label></div>' +
-      '<div class="card"><button class="btn block" data-act="settings-save">Lưu cài đặt</button></div>' +
-      '<div class="card"><h3>Nội dung bài học</h3><p class="small muted">Nhập lessons.json mới do Claude soạn. App kiểm tra schema trước khi ghi đè và giữ bản cũ để khôi phục.</p>' +
-      '<input type="file" accept=".json,application/json" id="import-lessons" data-change="import-lessons">' +
-      (store.get('lessonsPrev', null) ? '<button class="btn ghost small block" style="margin-top:8px" data-act="lessons-restore">Khôi phục bản trước</button>' : '') + '</div>' +
-      '<div class="card"><h3>Sao lưu</h3><p class="small muted">File sao lưu gồm tiến độ, thẻ, sổ lỗi, điểm. Không gồm file ghi âm.</p>' +
-      '<div class="row"><button class="btn ghost small" data-act="backup-export">Xuất sao lưu</button></div>' +
-      '<input type="file" accept=".json,application/json" data-change="import-backup" style="margin-top:10px"></div>' +
-      '<div class="card"><h3>Đặt lại</h3><button class="btn ghost small" data-act="reset" style="color:var(--bad)">Xoá toàn bộ tiến độ trên máy này</button></div>';
+    const restore = store.get('lessonsPrev', null) ? '<button class="icon-btn" data-act="lessons-restore" aria-label="Khôi phục">↩︎</button>' : '';
+    return '<div class="card"><div class="item-head"><span class="item-ico">📅</span></div><input type="date" id="s-start" value="' + esc(settings.startDate) + '"></div>' +
+      '<div class="card"><div class="item-head"><span class="item-ico">🔊</span></div>' +
+      '<select id="s-lang"><option value="en-US"' + (settings.voiceLang === 'en-US' ? ' selected' : '') + '>🇺🇸 US</option><option value="en-GB"' + (settings.voiceLang === 'en-GB' ? ' selected' : '') + '>🇬🇧 UK</option></select>' +
+      '<select id="s-voice" style="margin-top:8px"><option value="">Auto</option>' + vs.map(v => '<option value="' + esc(v.name) + '"' + (settings.voiceName === v.name ? ' selected' : '') + '>' + esc(v.name) + '</option>').join('') + '</select>' +
+      '<label class="slider">🐢 <input type="range" id="s-slow" min="0.4" max="0.9" step="0.05" value="' + settings.slowRate + '"></label>' +
+      '<label class="slider">🐇 <input type="range" id="s-rate" min="0.5" max="1.1" step="0.05" value="' + settings.rate + '"></label>' +
+      '<button class="btn small" data-act="speak" data-text="Good morning. Nice to meet you.">▶︎</button></div>' +
+      '<div class="card"><div class="row tight"><button class="icon-btn" data-act="theme" data-v="auto" aria-label="Tự động">🌓</button><button class="icon-btn" data-act="theme" data-v="light" aria-label="Sáng">☀️</button><button class="icon-btn" data-act="theme" data-v="dark" aria-label="Tối">🌙</button>' +
+      '<label class="icon-btn" style="display:flex;align-items:center;gap:4px"><input type="checkbox" id="s-sound" ' + (settings.sound ? 'checked' : '') + '> 🔔</label></div></div>' +
+      '<div class="card"><div class="row tight"><label class="icon-btn">📂<input type="file" accept=".json,application/json" data-change="import-lessons" style="display:none"></label>' + restore +
+      '<button class="icon-btn" data-act="backup-export" aria-label="Sao lưu">💾</button><label class="icon-btn">📥<input type="file" accept=".json,application/json" data-change="import-backup" style="display:none"></label></div></div>' +
+      '<button class="btn big block" data-act="settings-save">✓</button>' +
+      '<div class="card center"><button class="icon-btn" data-act="reset" aria-label="Xoá" style="color:var(--bad)">🗑</button></div>';
   }
 
   // ---------- Hành động ----------

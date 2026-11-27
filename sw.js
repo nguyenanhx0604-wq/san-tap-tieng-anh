@@ -1,5 +1,5 @@
 // Service worker: tài nguyên tĩnh cache-first (có đổi phiên bản), lessons.json network-first, fallback cache.
-const VERSION = 'v1.0.0';
+const VERSION = 'v1.0.3';
 const STATIC_CACHE = 'san-tap-static-' + VERSION;
 const DATA_CACHE = 'san-tap-data-' + VERSION;
 const STATIC_ASSETS = [

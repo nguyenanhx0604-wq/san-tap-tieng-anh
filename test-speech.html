@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kiểm tra giọng đọc</title>
+<style>
+  body { font-family: -apple-system, system-ui, sans-serif; padding: 16px; font-size: 18px; line-height: 1.5; }
+  button { font-size: 20px; min-height: 52px; padding: 10px 18px; margin: 6px 0; width: 100%; }
+  pre { background: #f2f2f2; padding: 10px; white-space: pre-wrap; font-size: 15px; }
+</style>
+</head>
+<body>
+<h2>Kiểm tra giọng đọc</h2>
+<p>Bấm nút dưới đây rồi báo lại: có nghe không, và nội dung khung đen bên dưới.</p>
+<button id="btn">▶︎ Đọc thử "Good morning, nice to meet you."</button>
+<button id="btn2">▶︎ Đọc thử bằng giọng đầu tiên trong danh sách</button>
+<h3>Thông tin máy</h3>
+<pre id="info"></pre>
+<h3>Nhật ký</h3>
+<pre id="log"></pre>
+<script>
+(function () {
+  const log = (m) => { document.getElementById('log').textContent += new Date().toLocaleTimeString() + ' ' + m + '\n'; };
+  const info = [];
+  info.push('speechSynthesis có trong trình duyệt: ' + ('speechSynthesis' in window));
+  info.push('SpeechSynthesisUtterance có: ' + (typeof SpeechSynthesisUtterance !== 'undefined'));
+  info.push('Trình duyệt: ' + navigator.userAgent);
+  info.push('Chế độ standalone: ' + (window.navigator.standalone === true));
+  document.getElementById('info').textContent = info.join('\n');
+
+  let voices = [];
+  function loadVoices() {
+    voices = speechSynthesis.getVoices();
+    const en = voices.filter(v => v.lang && v.lang.startsWith('en'));
+    const extra = 'Số giọng: ' + voices.length + ' · giọng tiếng Anh: ' + en.length + (en.length ? ' (' + en.slice(0, 6).map(v => v.name + ' ' + v.lang).join(', ') + ')' : '');
+    document.getElementById('info').textContent = info.join('\n') + '\n' + extra;
+    log('Đã tải danh sách giọng: ' + voices.length);
+  }
+  if ('speechSynthesis' in window) {
+    loadVoices();
+    speechSynthesis.onvoiceschanged = loadVoices;
+  }
+
+  function speakWith(text, voice) {
+    if (!('speechSynthesis' in window)) { log('Không có speechSynthesis'); return; }
+    speechSynthesis.cancel();
+    setTimeout(() => {
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'en-US';
+      if (voice) u.voice = voice;
+      u.onstart = () => log('onstart: bắt đầu phát');
+      u.onend = () => log('onend: phát xong');
+      u.onerror = (e) => log('onerror: ' + e.error);
+      speechSynthesis.resume();
+      speechSynthesis.speak(u);
+      log('Đã gửi lệnh speak');
+    }, 80);
+  }
+
+  document.getElementById('btn').addEventListener('click', () => speakWith('Good morning, nice to meet you.', null));
+  document.getElementById('btn2').addEventListener('click', () => {
+    const v = speechSynthesis.getVoices().find(x => x.lang && x.lang.startsWith('en'));
+    if (!v) { log('Không tìm thấy giọng tiếng Anh'); return; }
+    speakWith('Good morning, nice to meet you.', v);
+  });
+})();
+</script>
+</body>
+</html>
