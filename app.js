@@ -237,8 +237,10 @@
     return (x >>> 0).toString(16).padStart(8, '0');
   }
   let currentAudio = null;
+  const AUDIO_ENABLED = false; // đặt true khi đã upload thư mục audio lên repo
   function speak(text, slow) {
     const clean = String(text).replace(/\*/g, '');
+    if (!AUDIO_ENABLED) return speakSynth(clean, slow);
     if (currentAudio) { currentAudio.pause(); currentAudio = null; }
     if (window.speechSynthesis) speechSynthesis.cancel();
     const a = new Audio('audio/' + audioKey(clean) + (slow ? '-s' : '') + '.m4a');
@@ -262,32 +264,41 @@
     catch (e) { toast('Không phát được giọng đọc trên máy này'); }
   }
   function normWords(s) {
-    return String(s).toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter(Boolean);
+    // Mở rộng dạng viết tắt trước, để "she's" = "she is", "doesn't" = "does not"
+    let t = String(s).toLowerCase().replace(/’/g, "'");
+    t = t.replace(/can't/g, 'can not').replace(/won't/g, 'will not')
+      .replace(/n't\b/g, ' not')
+      .replace(/\b(she|he|it|that|there|what|who|here|let)'s\b/g, (m, p) => p === 'let' ? 'let us' : p + ' is')
+      .replace(/\b(i|you|we|they)'re\b/g, '$1 are')
+      .replace(/\b(i|you|we|they)'ve\b/g, '$1 have')
+      .replace(/\bi'm\b/g, 'i am')
+      .replace(/\b(\w+)'ll\b/g, '$1 will')
+      .replace(/\b(\w+)'d\b/g, '$1 would');
+    return t.replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter(Boolean);
   }
   // Căn chỉnh từng từ bằng LCS: trả về % đúng và HTML tô đỏ từ sai/thiếu
   function diffDictation(expectedRaw, typedRaw) {
-    const exp = expectedRaw.split(/\s+/).filter(Boolean);
-    const ex = normWords(expectedRaw), ty = normWords(typedRaw);
+    // Mỗi từ hiển thị (kể cả viết tắt) được chấm đúng hay sai theo các từ đã mở rộng của nó
+    const toks = expectedRaw.split(/\s+/).filter(Boolean);
+    const ex = [], owner = [];
+    toks.forEach((tok, idx) => normWords(tok).forEach(w => { ex.push(w); owner.push(idx); }));
+    const ty = normWords(typedRaw);
     const n = ex.length, m = ty.length;
     const dp = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
     for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--)
       dp[i][j] = ex[i] === ty[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
-    const ok = new Array(n).fill(false);
+    const matched = new Array(n).fill(false);
     let i = 0, j = 0;
     while (i < n && j < m) {
-      if (ex[i] === ty[j]) { ok[i] = true; i++; j++; }
+      if (ex[i] === ty[j]) { matched[i] = true; i++; j++; }
       else if (dp[i + 1][j] >= dp[i][j + 1]) i++;
       else j++;
     }
-    // Ánh xạ từ chuẩn hoá về từ gốc (theo thứ tự)
-    let k = 0;
-    const html = exp.map((w) => {
-      const cls = ok[k] ? 'ok' : 'bad';
-      k++;
-      return '<span class="' + cls + '">' + esc(w) + '</span>';
-    }).join(' ');
-    const matched = ok.filter(Boolean).length;
-    return { pct: n ? Math.round((matched / n) * 100) : 0, html };
+    const tokOk = toks.map(() => true);
+    matched.forEach((ok, k) => { if (!ok) tokOk[owner[k]] = false; });
+    const html = toks.map((tok, idx) => '<span class="' + (tokOk[idx] ? 'ok' : 'bad') + '">' + esc(tok) + '</span>').join(' ');
+    const good = tokOk.filter(Boolean).length;
+    return { pct: toks.length ? Math.round((good / toks.length) * 100) : 0, html };
   }
   const idb = {
     db: null,
