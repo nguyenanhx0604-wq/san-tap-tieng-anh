@@ -272,3 +272,26 @@ details[open].card > summary { margin-bottom: 10px; }
 .bar em { position: absolute; top: -20px; left: 0; right: 0; text-align: center; font-size: .75rem; font-style: normal; }
 .bar span { position: absolute; bottom: -20px; left: 0; right: 0; text-align: center; font-size: .75rem; color: var(--ink-soft); }
 textarea { min-height: 72px; }
+
+/* Tự chấm 1–5 */
+.selfscore { margin-top: 16px; }
+.sc-row { margin: 12px 0; }
+.sc-label { font-weight: 700; margin-bottom: 6px; }
+.sc-btns { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.sc-btn { min-height: 48px; border-radius: 14px; border: 2px solid var(--line); background: var(--surface); color: var(--ink); font-size: 1.1rem; font-weight: 700; box-shadow: 0 3px 0 var(--line); }
+.sc-btn.on { background: var(--green); color: #fff; }
+
+/* Đường đi trong ngày + tổng kết (bản gọn) */
+.tabbar { grid-template-columns: repeat(3, 1fr); }
+.path { list-style: none; margin: 12px 0; padding: 0; }
+.node { margin: 0; }
+.node-btn { display: flex; align-items: center; gap: 12px; width: 100%; text-decoration: none; color: var(--ink); background: var(--surface-2); border: 2px solid transparent; border-radius: 18px; padding: 10px 14px; margin: 8px 0; min-height: 56px; font: inherit; font-size: 1rem; font-weight: 600; box-shadow: 0 3px 0 var(--line); text-align: left; }
+.node.done .node-btn { background: var(--green-soft); color: var(--green); }
+.node.now .node-btn { border-color: var(--accent); background: var(--surface); }
+.node.later .node-btn { opacity: .55; }
+.node-ico { font-size: 1.5rem; width: 36px; text-align: center; flex: 0 0 36px; }
+.node-txt { flex: 1; }
+.sum-row { display: flex; justify-content: space-around; gap: 8px; font-weight: 700; font-size: 1.05rem; margin: 10px 0; }
+
+.btn.sugg { outline: 3px solid var(--accent); outline-offset: 2px; }
+.item-top .count { font-weight: 700; color: var(--ink-soft); }
